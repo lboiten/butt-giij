@@ -1,0 +1,3774 @@
+# Portuguese Brazilian translation for butt-0.1.41 package.
+# Copyright (C) 2022 Daniel Nöthen
+# This file is distributed under the same license as the butt package.
+# Bruno Di Prinzio de Oliveira <brunodpo@gmail.com>, 2022.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: butt 1.47.0\n"
+"Report-Msgid-Bugs-To: butt@danielnoethen.de\n"
+"POT-Creation-Date: 2026-07-05 16:00+0200\n"
+"PO-Revision-Date: 2026-07-05 16:09+0200\n"
+"Last-Translator: Bruno Di Prinzio de Oliveira <brunodpo@gmail.com>\n"
+"Language-Team: Brazilian Portuguese\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Poedit 3.9\n"
+
+#: src/AskForMicPermission.m:20
+msgid "Microphone access"
+msgstr "Acesso ao microfone"
+
+#: src/AskForMicPermission.m:21
+msgid ""
+"butt needs access to your microphone.\n"
+"\n"
+"Please go to\n"
+"System Preferences->Privacy & Security->Microphone\n"
+"and activate the check mark next to the butt entry."
+msgstr ""
+"o butt precisa acessar seu microfone\n"
+"\n"
+"Vá para\n"
+"Preferências do Sistema->Segurança e Privacidade->Microfone\n"
+"e ative o checkbox próximo ao app butt."
+
+#: src/butt.cpp:222
+msgid "No home-directory found"
+msgstr "Nenhuma pasta home foi encontrada"
+
+#: src/butt.cpp:233
+#, c-format
+msgid ""
+"The shift key was held down during startup.\n"
+"Do you want to start butt with a new configuration file?\n"
+"This will overwrite your existing configuration file at\n"
+"%s"
+msgstr ""
+"A tecla shift foi mantida pressionada durante a  inicialização.\n"
+"Deseja iniciar o butt com um novo arquivo de configuração?\n"
+"Isso irá sobrescrever seu arquivo de configuração atual em\n"
+"%s"
+
+#: src/butt.cpp:236
+msgid "Start with old"
+msgstr "Iniciar com antigo"
+
+#: src/butt.cpp:236
+msgid "Start with new"
+msgstr "Iniciar com novo"
+
+#: src/butt.cpp:239 src/butt.cpp:256
+#, c-format
+msgid ""
+"Could not create config %s\n"
+"butt is going to close now"
+msgstr ""
+"Impossível criar a configuração %s\n"
+"o butt será fechado agora"
+
+#: src/butt.cpp:245
+#, c-format
+msgid "Reading config %s\n"
+msgstr "Lendo configuração %s\n"
+
+#: src/butt.cpp:253
+#, c-format
+msgid "Could not find config %s\n"
+msgstr "Impossível encontrar a configuração %s\n"
+
+#: src/butt.cpp:260
+#, c-format
+msgid ""
+"butt created a default config at\n"
+"%s\n"
+msgstr ""
+"butt criou um arquivo de configuração padrão em\n"
+"%s\n"
+
+#: src/butt.cpp:268
+msgid ""
+"Could not find any audio device with input channels.\n"
+"butt requires at least one audio device with input channels in order to "
+"work.\n"
+"This can either be a built-in audio device, an external audio device or a "
+"virtual audio device.\n"
+"\n"
+"butt is going to close now."
+msgstr ""
+"Não foi possível encontrar um dispositivo de áudio com canais de entrada.\n"
+"O butt requer ao menos um dispositivo de áudio com canais de entrada para "
+"funcionar.\n"
+"Pode ser um dispositivo de áudio integrado, externo ou virtual.\n"
+"\n"
+"butt irá fechar agora."
+
+#: src/butt.cpp:361
+#, c-format
+msgid "Illegal argument: Threshold must be a non-negative number\n"
+msgstr ""
+"Argumento inválido: Limiar deve ser um número positivo\n"
+"\n"
+
+#: src/butt.cpp:385
+#, c-format
+msgid "%c threshold set to %0.1f\n"
+msgstr "%c limiar setado para %0.1f\n"
+
+#: src/butt.cpp:471
+#, c-format
+msgid "Illegal argument: Port must be a number between 1023 and 65535\n"
+msgstr "Argumento inválido: Porta deve ser um número entre 1023 e 65535\n"
+
+#: src/butt.cpp:479 src/butt.cpp:489 src/butt.cpp:496 src/butt.cpp:503
+#: src/butt.cpp:510 src/butt.cpp:517 src/butt.cpp:528 src/butt.cpp:547
+#: src/butt.cpp:557 src/butt.cpp:613
+#, c-format
+msgid ""
+"Warning: You may only pass one control option. Option -%c has been ignored.\n"
+msgstr ""
+"Aviso: Deve-se especificar só uma opção de controle. Opção -%c foi "
+"ignorada.\n"
+
+#: src/butt.cpp:572
+#, c-format
+msgid ""
+"\n"
+"Options:\n"
+"-h\tPrint this help text\n"
+"-v\tPrint version information\n"
+msgstr ""
+"\n"
+"Opções:\n"
+"-h\tExibir este texto de ajuda\n"
+"-v\tExibir informações da versão\n"
+
+#: src/butt.cpp:576
+#, c-format
+msgid ""
+"\n"
+"Options for operating mode:\n"
+"-c\tPath to configuration file\n"
+"-L\tPrint available audio devices\n"
+"-A\tCommand server will be accessible from your network/internet (default: "
+"localhost only)\n"
+"-U\tCommand server will use UDP instead of TCP\n"
+"-x\tDo not start a command server\n"
+"-p\tPort where the command server shall listen to (default: 1256)\n"
+msgstr ""
+"\n"
+"Opções para modo de operação\n"
+"-c\tCaminho para o arquivo de configuração\n"
+"-L\tImprimir dispositivos de áudio disponíveis\n"
+"-A\tServidor de comando será acessível de sua rede/internet (padrão: somente "
+"localhost)\n"
+"-U\tServidor de comando usará UDP em vez de TCP\n"
+"-x\tNão iniciar um servidor de comando\n"
+"-p\tPorta em que o servidor de comando deve ouvir (padrão: 1256)\n"
+
+#: src/butt.cpp:585
+#, c-format
+msgid ""
+"\n"
+"Options for control mode:\n"
+"-s\tConnect to streaming server\n"
+"-d\tDisconnect from streaming server\n"
+"-r\tStart recording\n"
+"-t\tStop recording\n"
+"-n\tSplit recording\n"
+"-q\tQuit butt\n"
+"-u\tupdate song name\n"
+"-S\tRequest status\n"
+"-M\tSet streaming signal threshold (seconds)\n"
+"-m\tSet streaming silence threshold (seconds)\n"
+"-O\tSet recording signal threshold (seconds)\n"
+"-o\tSet recording silence threshold (seconds)\n"
+"-j\tSet jack name\n"
+"-U\tConnect via UDP instead of TCP\n"
+"-a\tAddress of the butt instance to be controlled (default: 127.0.0.1)\n"
+"-p\tPort of the butt instance to be controlled (default: 1256)\n"
+msgstr ""
+"\n"
+"Opções para o modo de controle:\n"
+"-s\tConectar ao servidor de transmissão\n"
+"-d\tDesconectar do servidor de transmissão\n"
+"-r\tIniciar gravação\n"
+"-t\tParar gravação\n"
+"-n\tDividir gravação\n"
+"-q\tSair do butt\n"
+"-u\tAtualizar nome da música\n"
+"-S\tSolicitar status\n"
+"-M\tDefinir limiar do sinal de transmissão (segundos)\n"
+"-m\tDefinir limiar de silêncio da transmissão (segundos)\n"
+"-O\tDefinir limiar do sinal de gravação (segundos)\n"
+"-o\tDefinir limiar de silêncio da gravação (segundos)\n"
+"-U\tConectar via UDP em vez de TCP\n"
+"-a\tEndereço da instância do butt a ser controlada (padrão: 127.0.0.1)\n"
+"-p\tPorta da instância do butt a ser controlada (padrão: 1256)\n"
+
+#: src/butt.cpp:607
+#, c-format
+msgid ""
+"Illegal option -%c.\n"
+"Type butt -h to get a list of supported options.\n"
+msgstr ""
+"Opção inválida -%c.\n"
+"Digite butt -h para obter a lista de opções suportada.\n"
+
+#: src/butt.cpp:619
+#, c-format
+msgid "Option -%c requires an argument\n"
+msgstr "Opção -%c requer um argumento\n"
+
+#: src/butt.cpp:623
+#, c-format
+msgid "Command line parsing failed\n"
+msgstr "Análise de linha de comando falhou\n"
+
+#: src/butt.cpp:646
+#, c-format
+msgid "No butt instance running on %s at port %d\n"
+msgstr "Nenhuma instância do butt rodando em %s na porta %d\n"
+
+#: src/butt.cpp:651
+#, c-format
+msgid "Error while sending command\n"
+msgstr "Erro ao enviar comando\n"
+
+#: src/butt.cpp:656
+#, c-format
+msgid "Error: Did not receive response packet\n"
+msgstr "Erro: Pacote de resposta não recebido\n"
+
+#: src/butt.cpp:669
+#, c-format
+msgid "Error: You may only request one status packet per second\n"
+msgstr "Erro: Deve-se solicitar apenas um pacote de status por segundo\n"
+
+#: src/butt.cpp:673
+#, c-format
+msgid "Error: Did not receive status packet (UDP server not running?)\n"
+msgstr "Erro: Pacote de status não recebido (O servidor UDP está parado?)\n"
+
+#: src/butt.cpp:677
+#, c-format
+msgid "Network error while receiving status packet: %d\n"
+msgstr "Erro de rede ao receber pacote de status %d\n"
+
+#: src/butt.cpp:681
+#, c-format
+msgid "Error: Client and server versions do not match\n"
+msgstr "Erro: Versões de cliente e servidor não batem\n"
+
+#: src/butt.cpp:692
+#, c-format
+msgid ""
+"connected: %d\n"
+"connecting: %d\n"
+"recording: %d\n"
+"signal present: %d\n"
+"signal absent: %d\n"
+msgstr ""
+"conectado: %d\n"
+"conectando: %d\n"
+"gravando: %d\n"
+"sinal presente: %d\n"
+"sinal ausente: %d\n"
+
+#: src/butt.cpp:697
+#, c-format
+msgid "stream seconds: %lu\n"
+msgstr "segundos de stream: %lu\n"
+
+#: src/butt.cpp:698
+#, c-format
+msgid "stream kBytes: %lu\n"
+msgstr "kBytes de stream: %lu\n"
+
+#: src/butt.cpp:699
+#, c-format
+msgid "record seconds: %lu\n"
+msgstr "segundos de gravação: %lu\n"
+
+#: src/butt.cpp:700
+#, c-format
+msgid "record kBytes: %lu\n"
+msgstr "kBytes de gravação: %lu\n"
+
+#: src/butt.cpp:701
+#, c-format
+msgid "volume left: %0.1f\n"
+msgstr "volume esquerda: %0.1f\n"
+
+#: src/butt.cpp:702
+#, c-format
+msgid "volume right: %0.1f\n"
+msgstr "volume direita: %0.1f\n"
+
+#: src/butt.cpp:703
+#, c-format
+msgid "song: %s\n"
+msgstr "música: %s\n"
+
+#: src/butt.cpp:704
+#, c-format
+msgid "record path: %s\n"
+msgstr "caminho de gravação: %s\n"
+
+#: src/butt.cpp:705
+#, c-format
+msgid "listeners: %d\n"
+msgstr "ouvintes: %d\n"
+
+#: src/butt.cpp:719
+msgid ""
+"The control key was held down during startup.\n"
+"butt will start without opening an audio device.\n"
+"Please select your preferred audio device in settings->audio"
+msgstr ""
+"A tecla control foi mantida pressionada durante início.\n"
+"butt começará sem abrir um dispositivo de áudio.\n"
+"Favor selecionar seu dispositivo de áudio preferido em configs->áudio"
+
+#: src/butt.cpp:728
+msgid ""
+"PortAudio init failed\n"
+"butt is going to close now"
+msgstr ""
+"Inicialização do PortAudio falhou\n"
+"butt será fechado agora"
+
+#: src/butt.cpp:768 src/FLTK/fl_timer_funcs.cpp:476
+#: src/FLTK/fl_callbacks.cpp:123 src/FLTK/fl_callbacks.cpp:898
+#: src/FLTK/fl_callbacks.cpp:976 src/FLTK/fl_funcs.cpp:1111
+msgid "idle"
+msgstr "ocioso"
+
+#: src/butt.cpp:801
+#, c-format
+msgid ""
+"Starting %s\n"
+"Written by Daniel Nöthen\n"
+"iPhone/iPad client: https://izicast.de\n"
+"Donate: paypal@danielnoethen.de\n"
+msgstr ""
+"Iniciando %s\n"
+"Escrito por Daniel Nöthen\n"
+"Cliente iPhone/iPad: https://izicast.de\n"
+"Doação: paypal@danielnoethen.de\n"
+
+#: src/butt.cpp:813 src/butt.cpp:814 src/cfg.cpp:582 src/port_audio.cpp:1367
+#: src/port_audio.cpp:1368
+msgid "Default PCM device (default)"
+msgstr "Dispositivo PCM padrão (padrão)"
+
+#: src/butt.cpp:817 src/butt.cpp:818 src/cfg.cpp:583
+#: src/FLTK/fl_callbacks.cpp:2821 src/FLTK/fl_funcs.cpp:247
+msgid "None"
+msgstr "Nenhum"
+
+#: src/butt.cpp:821
+msgid ""
+"Could not open audio device.\n"
+"Please select your preferred audio device in settings->audio"
+msgstr ""
+"Impossível abrir o dispositivo de áudio.\n"
+"Favor selecionar seu dispositivo de áudio preferido em configs->áudio"
+
+#: src/butt.cpp:824
+msgid ""
+"butt could not open previously used audio device.\n"
+"The system default audio device will be used.\n"
+msgstr ""
+"butt não conseguiu abrir o dispositivo de áudio usado anteriormente.\n"
+"O dispositivo de áudio padrão do sistema será usado.\n"
+
+#: src/butt.cpp:851
+#, c-format
+msgid "Command server listening on port %d\n"
+msgstr "Servidor de comando ouvindo na porta %d\n"
+
+#: src/butt.cpp:858
+#, c-format
+msgid "Warning: could not start command server on port %d\n"
+msgstr "Aviso: impossível iniciar o servidor de comando na porta %d\n"
+
+#: src/butt.cpp:874 src/FLTK/fl_callbacks.cpp:4247
+#, c-format
+msgid ""
+"New version available: %s\n"
+"You have version %s"
+msgstr ""
+"Nova versão disponível: %s\n"
+"Você possui a versão %s"
+
+#: src/butt.cpp:874
+msgid "Don't ask again"
+msgstr "Não perguntar novamente"
+
+#: src/butt.cpp:874 src/butt.cpp:892 src/FLTK/fl_callbacks.cpp:1595
+#: src/FLTK/fl_callbacks.cpp:4247
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/butt.cpp:874 src/FLTK/fl_callbacks.cpp:4247
+msgid "Get new version"
+msgstr "Obter nova versão"
+
+#: src/butt.cpp:892
+msgid "Find out more"
+msgstr ""
+
+#: src/butt.cpp:913
+#, c-format
+msgid "Could not initialize PortMidi: %s"
+msgstr "Impossível iniciar PortMidi: %s"
+
+#: src/butt.cpp:941
+msgid "butt was built without WebRTC support"
+msgstr "butt foi compilado sem suporte ao WebRTC"
+
+#: src/cfg.cpp:58
+#, c-format
+msgid "Could not write to file: %s"
+msgstr "Não foi possível escrever no arquivo: %s"
+
+#: src/cfg.cpp:555
+#, c-format
+msgid "Config written to %s"
+msgstr "Configuração escrita em %s"
+
+#: src/cfg.cpp:679
+msgid ""
+"error while parsing config. Missing main/server entry.\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada main/server.\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/cfg.cpp:685
+msgid ""
+"error while parsing config. Missing main/srv_ent entry.\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada main/srv_ent.\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/cfg.cpp:704
+#, c-format
+msgid ""
+"error while parsing config. Missing type entry for server \"%s\".\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada de tipo para o servidor \"%s\".\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/cfg.cpp:712
+#, c-format
+msgid ""
+"error while parsing config. Missing address entry for server \"%s\".\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada de endereço para o servidor "
+"\"%s\".\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/cfg.cpp:721
+#, c-format
+msgid ""
+"error while parsing config. Missing port entry for server \"%s\".\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada da porta do servidor \"%s\".\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/cfg.cpp:730
+#, c-format
+msgid ""
+"error while parsing config. Missing password entry for server \"%s\".\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada da senha para o servidor \"%s\".\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/cfg.cpp:739
+#, c-format
+msgid ""
+"error while parsing config. Missing mount entry for server \"%s\".\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada de montagem para o servidor "
+"\"%s\".\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/cfg.cpp:795
+msgid ""
+"error while parsing config. Missing main/icy entry.\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada main/icy.\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/cfg.cpp:800
+msgid ""
+"error while parsing config. Missing main/icy_ent entry.\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada main/icy_ent.\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/cfg.cpp:826
+#, c-format
+msgid ""
+"error while parsing config. Missing pub entry for icy \"%s\".\n"
+"butt will start with default settings"
+msgstr ""
+"erro ao analisar o config. Falta a entrada pub para o icy \"%s\".\n"
+"O butt irá iniciar com as configurações padrão"
+
+#: src/FLTK/flgui.cpp:711 src/FLTK/flgui.cpp:1933 src/FLTK/flgui.cpp:2319
+msgid "Stereo"
+msgstr "Stereo"
+
+#: src/FLTK/flgui.cpp:712
+msgid "Mono"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:822 src/FLTK/flgui.cpp:918 src/FLTK/flgui.cpp:4695
+#: src/FLTK/flgui.cpp:5251
+msgid "MP3"
+msgstr "MP3"
+
+#: src/FLTK/flgui.cpp:823 src/FLTK/flgui.cpp:919
+msgid "OGG/VORBIS"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:824 src/FLTK/flgui.cpp:920 src/FLTK/flgui.cpp:5079
+#: src/FLTK/flgui.cpp:5635
+msgid "OPUS"
+msgstr "OPUS"
+
+#: src/FLTK/flgui.cpp:825 src/FLTK/flgui.cpp:921
+msgid "AAC+"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:826 src/FLTK/flgui.cpp:922 src/FLTK/flgui.cpp:5213
+#: src/FLTK/flgui.cpp:5769
+msgid "FLAC"
+msgstr "FLAC"
+
+#: src/FLTK/flgui.cpp:923 src/FLTK/flgui.cpp:5787
+msgid "WAV"
+msgstr "WAV"
+
+#: src/FLTK/flgui.cpp:977
+msgid "SINC_BEST"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:978
+msgid "SINC_MEDIUM"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:979
+msgid "SINC_FASTEST"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:980
+msgid "ZERO_ORDER_HOLD"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:981
+msgid "LINEAR"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1287 src/FLTK/flgui.cpp:3089
+msgid "Manual"
+msgstr "Manual"
+
+#: src/FLTK/flgui.cpp:1288
+msgid "Acoustic"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1289
+msgid "Bass Booster"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1290
+msgid "Bass Reducer"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1291
+msgid "Classical"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1292
+msgid "Dance"
+msgstr "Dance"
+
+#: src/FLTK/flgui.cpp:1293
+msgid "Deep"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1294
+msgid "Electronic"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1295
+msgid "Hip-Hop"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1296
+msgid "Jazz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1297
+msgid "Latin"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1298
+msgid "Loudness"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1299
+msgid "Lounge"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1300
+msgid "Piano"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1301
+msgid "RnB"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1302
+msgid "Rock"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1303 src/FLTK/flgui.cpp:2194 src/FLTK/flgui.cpp:2558
+msgid "Speech"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1304
+msgid "Treble Booster"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1305
+msgid "Treble Reducer"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1306
+msgid "Vocal Booster"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1479
+msgid "Any"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1480 src/FLTK/flgui.cpp:1912 src/FLTK/flgui.cpp:1961
+#: src/FLTK/flgui.cpp:2180 src/FLTK/flgui.cpp:2298 src/FLTK/flgui.cpp:2347
+#: src/FLTK/flgui.cpp:2592
+msgid "1"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1481 src/FLTK/flgui.cpp:1913 src/FLTK/flgui.cpp:1962
+#: src/FLTK/flgui.cpp:2179 src/FLTK/flgui.cpp:2299 src/FLTK/flgui.cpp:2348
+#: src/FLTK/flgui.cpp:2591
+msgid "2"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1482 src/FLTK/flgui.cpp:1963 src/FLTK/flgui.cpp:2178
+#: src/FLTK/flgui.cpp:2349 src/FLTK/flgui.cpp:2590
+msgid "3"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1483 src/FLTK/flgui.cpp:1915 src/FLTK/flgui.cpp:2177
+#: src/FLTK/flgui.cpp:2301 src/FLTK/flgui.cpp:2589
+msgid "4"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1484 src/FLTK/flgui.cpp:1916 src/FLTK/flgui.cpp:1965
+#: src/FLTK/flgui.cpp:2176 src/FLTK/flgui.cpp:2302 src/FLTK/flgui.cpp:2351
+#: src/FLTK/flgui.cpp:2588
+msgid "5"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1485 src/FLTK/flgui.cpp:1917 src/FLTK/flgui.cpp:1966
+#: src/FLTK/flgui.cpp:2175 src/FLTK/flgui.cpp:2303 src/FLTK/flgui.cpp:2352
+#: src/FLTK/flgui.cpp:2587
+msgid "6"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1486 src/FLTK/flgui.cpp:1918 src/FLTK/flgui.cpp:1967
+#: src/FLTK/flgui.cpp:2174 src/FLTK/flgui.cpp:2304 src/FLTK/flgui.cpp:2353
+#: src/FLTK/flgui.cpp:2586
+msgid "7"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1487 src/FLTK/flgui.cpp:1919 src/FLTK/flgui.cpp:1968
+#: src/FLTK/flgui.cpp:2173 src/FLTK/flgui.cpp:2305 src/FLTK/flgui.cpp:2354
+#: src/FLTK/flgui.cpp:2585
+msgid "8"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1488 src/FLTK/flgui.cpp:2172 src/FLTK/flgui.cpp:2584
+msgid "9"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1489
+msgid "10"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1490
+msgid "11"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1491
+msgid "12"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1492
+msgid "13"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1493
+msgid "14"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1494
+msgid "15"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1495
+msgid "16"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1521
+msgid "Absolute"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1522
+msgid "Relative (Twos Complement)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1523
+msgid "Relative (Binary Offset)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1524
+msgid "Relative (Sign Magnitude)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1571
+msgid "System"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1572
+msgid "العرب"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1573
+msgid "Deutsch"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1574
+msgid "English"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1575
+msgid "Español"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1576
+msgid "Français"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1577
+msgid "Nederlands"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1578
+msgid "Português Brasileiro"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1868
+msgid "Bitcoin address has been copied to clipboard."
+msgstr "O endereço do Bitcoin foi copiado para a área de transferência."
+
+#: src/FLTK/flgui.cpp:1879
+msgid "Litecoin address has been copied to clipboard."
+msgstr "O endereço do Litecoin foi copiado para a área de transferência."
+
+#: src/FLTK/flgui.cpp:1890
+msgid "Monero address has been copied to clipboard."
+msgstr "O endereço do Monero foi copiado para a área de transferência."
+
+#: src/FLTK/flgui.cpp:1911 src/FLTK/flgui.cpp:1960 src/FLTK/flgui.cpp:2297
+#: src/FLTK/flgui.cpp:2346
+msgid "0 (best)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1914 src/FLTK/flgui.cpp:2300
+msgid "3 (default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1920 src/FLTK/flgui.cpp:1969 src/FLTK/flgui.cpp:2306
+#: src/FLTK/flgui.cpp:2355
+msgid "9 (worst)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1932 src/FLTK/flgui.cpp:2235 src/FLTK/flgui.cpp:2318
+#: src/FLTK/flgui.cpp:2621
+msgid "Auto (default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1934 src/FLTK/flgui.cpp:2320
+msgid "Joint Stereo"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1946 src/FLTK/flgui.cpp:2121 src/FLTK/flgui.cpp:2263
+#: src/FLTK/flgui.cpp:2332 src/FLTK/flgui.cpp:2507 src/FLTK/flgui.cpp:2649
+msgid "CBR (default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1947 src/FLTK/flgui.cpp:2122 src/FLTK/flgui.cpp:2264
+#: src/FLTK/flgui.cpp:2333 src/FLTK/flgui.cpp:2508 src/FLTK/flgui.cpp:2650
+#: src/FLTK/flgui.cpp:4762 src/FLTK/flgui.cpp:5318
+msgid "VBR"
+msgstr "VBR"
+
+#: src/FLTK/flgui.cpp:1948 src/FLTK/flgui.cpp:2123 src/FLTK/flgui.cpp:2334
+#: src/FLTK/flgui.cpp:2509
+msgid "ABR"
+msgstr "ABR"
+
+#: src/FLTK/flgui.cpp:1964 src/FLTK/flgui.cpp:2350
+msgid "4 (default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1981 src/FLTK/flgui.cpp:2009 src/FLTK/flgui.cpp:2367
+#: src/FLTK/flgui.cpp:2395
+msgid "8k"
+msgstr "8k"
+
+#: src/FLTK/flgui.cpp:1982 src/FLTK/flgui.cpp:2010 src/FLTK/flgui.cpp:2368
+#: src/FLTK/flgui.cpp:2396
+msgid "16k"
+msgstr "16k"
+
+#: src/FLTK/flgui.cpp:1983 src/FLTK/flgui.cpp:2011 src/FLTK/flgui.cpp:2369
+#: src/FLTK/flgui.cpp:2397
+msgid "24k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1984 src/FLTK/flgui.cpp:2370
+msgid "32k (default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1985 src/FLTK/flgui.cpp:2013 src/FLTK/flgui.cpp:2371
+#: src/FLTK/flgui.cpp:2399
+msgid "40k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1986 src/FLTK/flgui.cpp:2014 src/FLTK/flgui.cpp:2372
+#: src/FLTK/flgui.cpp:2400
+msgid "48k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1987 src/FLTK/flgui.cpp:2015 src/FLTK/flgui.cpp:2373
+#: src/FLTK/flgui.cpp:2401
+msgid "56k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1988 src/FLTK/flgui.cpp:2016 src/FLTK/flgui.cpp:2374
+#: src/FLTK/flgui.cpp:2402
+msgid "64k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1989 src/FLTK/flgui.cpp:2017 src/FLTK/flgui.cpp:2375
+#: src/FLTK/flgui.cpp:2403
+msgid "80k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1990 src/FLTK/flgui.cpp:2018 src/FLTK/flgui.cpp:2376
+#: src/FLTK/flgui.cpp:2404
+msgid "96k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1991 src/FLTK/flgui.cpp:2019 src/FLTK/flgui.cpp:2377
+#: src/FLTK/flgui.cpp:2405
+msgid "112k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1992 src/FLTK/flgui.cpp:2020 src/FLTK/flgui.cpp:2378
+#: src/FLTK/flgui.cpp:2406
+msgid "128k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1993 src/FLTK/flgui.cpp:2021 src/FLTK/flgui.cpp:2379
+#: src/FLTK/flgui.cpp:2407
+msgid "160k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1994 src/FLTK/flgui.cpp:2022 src/FLTK/flgui.cpp:2380
+#: src/FLTK/flgui.cpp:2408
+msgid "192k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1995 src/FLTK/flgui.cpp:2023 src/FLTK/flgui.cpp:2381
+#: src/FLTK/flgui.cpp:2409
+msgid "224k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1996 src/FLTK/flgui.cpp:2024 src/FLTK/flgui.cpp:2382
+#: src/FLTK/flgui.cpp:2410
+msgid "256k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:1997 src/FLTK/flgui.cpp:2383
+msgid "320k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2012 src/FLTK/flgui.cpp:2398
+msgid "32k"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2025 src/FLTK/flgui.cpp:2411
+msgid "320k (default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2100 src/FLTK/flgui.cpp:2430
+msgid "Disabled (default)"
+msgstr "Desabilitado"
+
+#: src/FLTK/flgui.cpp:2101 src/FLTK/flgui.cpp:2431
+msgid "8000 Hz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2102 src/FLTK/flgui.cpp:2432
+msgid "11025 Hz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2103 src/FLTK/flgui.cpp:2433
+msgid "12000 Hz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2104 src/FLTK/flgui.cpp:2434
+msgid "16000 Hz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2105 src/FLTK/flgui.cpp:2435
+msgid "22050 Hz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2106 src/FLTK/flgui.cpp:2436
+msgid "24000 Hz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2107 src/FLTK/flgui.cpp:2437
+msgid "32000 Hz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2108 src/FLTK/flgui.cpp:2438
+msgid "44100 Hz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2109 src/FLTK/flgui.cpp:2439
+msgid "48000 Hz"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2135 src/FLTK/flgui.cpp:2521
+msgid "1.0 (best, default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2136 src/FLTK/flgui.cpp:2522
+msgid "0.9"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2137 src/FLTK/flgui.cpp:2523
+msgid "0.8"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2138 src/FLTK/flgui.cpp:2524
+msgid "0.7"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2139 src/FLTK/flgui.cpp:2525
+msgid "0.6"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2140 src/FLTK/flgui.cpp:2526
+msgid "0.5"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2141 src/FLTK/flgui.cpp:2527
+msgid "0.4"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2142 src/FLTK/flgui.cpp:2528
+msgid "0.3"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2143 src/FLTK/flgui.cpp:2529
+msgid "0.2"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2144 src/FLTK/flgui.cpp:2530
+msgid "0.1"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2145 src/FLTK/flgui.cpp:2531
+msgid "0.0 (worst)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2171 src/FLTK/flgui.cpp:2583
+msgid "10 (best, default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2181 src/FLTK/flgui.cpp:2593
+msgid "0 (worst)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2193 src/FLTK/flgui.cpp:2557
+msgid "Music (default)"
+msgstr "Music (padrão)"
+
+#: src/FLTK/flgui.cpp:2206 src/FLTK/flgui.cpp:2570
+msgid "CBR"
+msgstr "CBR"
+
+#: src/FLTK/flgui.cpp:2207 src/FLTK/flgui.cpp:2571
+msgid "VBR (default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2219 src/FLTK/flgui.cpp:2605
+msgid "20kHz (best,default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2220 src/FLTK/flgui.cpp:2606
+msgid "12kHz"
+msgstr "12kHz"
+
+#: src/FLTK/flgui.cpp:2221 src/FLTK/flgui.cpp:2607 src/FLTK/flgui.cpp:3861
+msgid "8kHz"
+msgstr "8kHz"
+
+#: src/FLTK/flgui.cpp:2222 src/FLTK/flgui.cpp:2608
+msgid "6kHz"
+msgstr "6kHz"
+
+#: src/FLTK/flgui.cpp:2223 src/FLTK/flgui.cpp:2609
+msgid "4kHz (worst)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2236 src/FLTK/flgui.cpp:2622
+msgid "AAC-LC"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2237 src/FLTK/flgui.cpp:2623
+msgid "HE-AACv1 (AAC+)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2238 src/FLTK/flgui.cpp:2624
+msgid "HE-AACv2 (eAAC+)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2250 src/FLTK/flgui.cpp:2636
+msgid "On (default)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2251 src/FLTK/flgui.cpp:2637
+msgid "Off"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:2789
+msgid "press left mouse to toggle lcd info"
+msgstr "pressione o botão esquerdo do mouse para trocar a informação do LCD"
+
+#: src/FLTK/flgui.cpp:2801 src/FLTK/fl_callbacks.cpp:4100
+msgid "Streaming volume"
+msgstr "Volume da transmissão"
+
+#: src/FLTK/flgui.cpp:2805
+msgid "Mixer"
+msgstr "Mixer"
+
+#: src/FLTK/flgui.cpp:2806
+msgid "show/hide mixer window"
+msgstr "exibir/ocultar janela de mixagem"
+
+#: src/FLTK/flgui.cpp:2813
+msgid "@circle"
+msgstr "@circle"
+
+#: src/FLTK/flgui.cpp:2814
+msgid "start/stop recording"
+msgstr "iniciar/parar gravação"
+
+#: src/FLTK/flgui.cpp:2825
+msgid "@square"
+msgstr "@square"
+
+#: src/FLTK/flgui.cpp:2826
+msgid "disconnect from server"
+msgstr "desconectar do servidor"
+
+#: src/FLTK/flgui.cpp:2837
+msgid "@>"
+msgstr "@>"
+
+#: src/FLTK/flgui.cpp:2838
+msgid "connect to server"
+msgstr "conectar ao servidor"
+
+#: src/FLTK/flgui.cpp:2854 src/FLTK/flgui.cpp:3185 src/FLTK/flgui.cpp:3431
+#: src/FLTK/fl_callbacks.cpp:4099
+msgid "Streaming"
+msgstr "Transmissão"
+
+#: src/FLTK/flgui.cpp:2858 src/FLTK/flgui.cpp:3224 src/FLTK/flgui.cpp:3545
+msgid "Recording"
+msgstr "Gravação"
+
+#: src/FLTK/flgui.cpp:2888
+msgid "Settings"
+msgstr "Configs"
+
+#: src/FLTK/flgui.cpp:2889
+msgid "show/hide config window"
+msgstr "exibir/ocultar janela de configuração"
+
+#: src/FLTK/flgui.cpp:2896 src/FLTK/fl_callbacks.cpp:1097
+msgid "Show log"
+msgstr "Exibir log"
+
+#: src/FLTK/flgui.cpp:2897
+msgid "show/hide info window"
+msgstr "exibir/ocultar janela de informação"
+
+#: src/FLTK/flgui.cpp:2904
+msgid "-24 dB"
+msgstr "-24 dB"
+
+#: src/FLTK/flgui.cpp:2907
+msgid "Gain"
+msgstr "Ganho"
+
+#: src/FLTK/flgui.cpp:2908 src/FLTK/fl_callbacks.cpp:3664
+#: src/FLTK/fl_funcs.cpp:874
+msgid "Master Gain"
+msgstr "Ganho Principal"
+
+#: src/FLTK/flgui.cpp:2926
+msgid "+24 dB"
+msgstr "+24 dB"
+
+#: src/FLTK/flgui.cpp:2933
+msgid "Listeners: 0"
+msgstr "Ouvintes: 0"
+
+#: src/FLTK/flgui.cpp:2948
+msgid "butt settings"
+msgstr "configurações do butt"
+
+#: src/FLTK/flgui.cpp:2961
+msgid "Main"
+msgstr "Principal"
+
+#: src/FLTK/flgui.cpp:2963
+msgid "Server Settings"
+msgstr "Configurações de Servidor"
+
+#: src/FLTK/flgui.cpp:2966
+msgid "Server"
+msgstr "Servidor"
+
+#: src/FLTK/flgui.cpp:2967
+msgid "Server to connect to"
+msgstr "Servidor a ser conectado"
+
+#: src/FLTK/flgui.cpp:2972 src/FLTK/flgui.cpp:2993
+msgid "ADD"
+msgstr "ADICIONAR"
+
+#: src/FLTK/flgui.cpp:2973 src/FLTK/flgui.cpp:4453
+msgid "Add server"
+msgstr "Adicionar servidor"
+
+#: src/FLTK/flgui.cpp:2977 src/FLTK/flgui.cpp:2998
+msgid "EDIT"
+msgstr "EDITAR"
+
+#: src/FLTK/flgui.cpp:2978
+msgid "Edit selected server"
+msgstr "Editar servidor selecionado"
+
+#: src/FLTK/flgui.cpp:2982 src/FLTK/flgui.cpp:3003
+msgid "DEL"
+msgstr "EXCLUIR"
+
+#: src/FLTK/flgui.cpp:2983
+msgid "Delete selected server"
+msgstr "Apagar servidor selecionado"
+
+#: src/FLTK/flgui.cpp:2987
+msgid "Stream Infos"
+msgstr "Informações de transmissão"
+
+#: src/FLTK/flgui.cpp:2988
+msgid "Stream info that shall be used"
+msgstr "Informações de transmissão que deverão ser utilizadas"
+
+#: src/FLTK/flgui.cpp:2994 src/FLTK/flgui.cpp:4574
+msgid "Add stream info"
+msgstr "Adicionar informações de transmissão"
+
+#: src/FLTK/flgui.cpp:2999
+msgid "Edit stream info"
+msgstr "Editar informações de transmissão"
+
+#: src/FLTK/flgui.cpp:3004
+msgid "Delete stream info"
+msgstr "Apagar informações de transmissão"
+
+#: src/FLTK/flgui.cpp:3010
+msgid "Log File"
+msgstr "Arquivo de Log"
+
+#: src/FLTK/flgui.cpp:3014
+msgid "Log file path"
+msgstr "Caminho do arquivo de Log"
+
+#: src/FLTK/flgui.cpp:3019
+msgid "Select log file"
+msgstr "Escolher arquivo de log"
+
+#: src/FLTK/flgui.cpp:3026
+msgid "Configuration"
+msgstr "Configuração"
+
+#: src/FLTK/flgui.cpp:3029 src/FLTK/fl_callbacks.cpp:4150
+msgid "Import..."
+msgstr "Importar..."
+
+#: src/FLTK/flgui.cpp:3030
+msgid "Import settings from config file"
+msgstr "Importar configurações do arquivo"
+
+#: src/FLTK/flgui.cpp:3034 src/FLTK/flgui.cpp:4518 src/FLTK/flgui.cpp:4620
+msgid "&Save"
+msgstr "&Salvar"
+
+#: src/FLTK/flgui.cpp:3035
+msgid "Save settings"
+msgstr "Salvar configurações"
+
+#: src/FLTK/flgui.cpp:3039
+msgid "Export..."
+msgstr "Exportar..."
+
+#: src/FLTK/flgui.cpp:3040
+msgid "export settings"
+msgstr "exportar configurações"
+
+#: src/FLTK/flgui.cpp:3046
+msgid "Butt Agent"
+msgstr "Agente do Butt"
+
+#: src/FLTK/flgui.cpp:3049
+msgid "Start agent at startup"
+msgstr "Iniciar agente na inicialização"
+
+#: src/FLTK/flgui.cpp:3050
+msgid "Start the butt agent when butt starts"
+msgstr "Inicia o agente ao inicializar o butt"
+
+#: src/FLTK/flgui.cpp:3054 src/FLTK/flgui.cpp:3055
+msgid "Minimize butt to tray"
+msgstr "Minimizar butt na bandeja"
+
+#: src/FLTK/flgui.cpp:3059
+msgid "Start Agent"
+msgstr "Iniciar Agente"
+
+#: src/FLTK/flgui.cpp:3060
+msgid "Start the butt agent now"
+msgstr "Inicia o agente do butt agora"
+
+#: src/FLTK/flgui.cpp:3064
+msgid "Stop Agent"
+msgstr "Parar Agente"
+
+#: src/FLTK/flgui.cpp:3065
+msgid "Stop the butt agent"
+msgstr "Para o agente do butt"
+
+#: src/FLTK/flgui.cpp:3071
+msgid "Updates"
+msgstr "Atualizações"
+
+#: src/FLTK/flgui.cpp:3074
+msgid "Check at startup"
+msgstr "Verificar ao iniciar"
+
+#: src/FLTK/flgui.cpp:3075
+msgid "Check for updates at start"
+msgstr "Buscar atualizações ao iniciar"
+
+#: src/FLTK/flgui.cpp:3079
+msgid "Check now"
+msgstr "Verificar agora"
+
+#: src/FLTK/flgui.cpp:3080
+msgid "Check if a new version is available"
+msgstr "Verificar se nova versão está disponível"
+
+#: src/FLTK/flgui.cpp:3086
+msgid "Help"
+msgstr "Ajuda"
+
+#: src/FLTK/flgui.cpp:3093
+msgid "    YouTube"
+msgstr "    YouTube"
+
+#: src/FLTK/flgui.cpp:3103
+msgid "Audio"
+msgstr "Áudio"
+
+#: src/FLTK/flgui.cpp:3105
+msgid "Main Audio Settings"
+msgstr "Configurações Principais de Áudio"
+
+#: src/FLTK/flgui.cpp:3108
+msgid "Channel mode"
+msgstr "Modo do canal"
+
+#: src/FLTK/flgui.cpp:3109
+msgid "Select input channel"
+msgstr "Selecione o canal de entrada"
+
+#: src/FLTK/flgui.cpp:3121
+msgid "Samplerate"
+msgstr "Taxa de sample"
+
+#: src/FLTK/flgui.cpp:3122
+msgid "Select input sample rate"
+msgstr "Selecione a taxa de sample de entrada"
+
+#: src/FLTK/flgui.cpp:3127
+msgid "Remember Device by"
+msgstr "Lembrar Dispositivo por"
+
+#: src/FLTK/flgui.cpp:3130
+msgid "ID"
+msgstr "ID"
+
+#: src/FLTK/flgui.cpp:3135
+msgid "Name"
+msgstr "Nome"
+
+#: src/FLTK/flgui.cpp:3142
+msgid "Update devices"
+msgstr "Atualizar dispositivos"
+
+#: src/FLTK/flgui.cpp:3143
+msgid "Rescan audio devices"
+msgstr "Buscar dispositivos de áudio"
+
+#: src/FLTK/flgui.cpp:3147
+msgid "Primary Audio Device"
+msgstr "Disp. de Áudio Primário"
+
+#: src/FLTK/flgui.cpp:3148
+msgid "Select your primary sound card device"
+msgstr "Escolha sua placa de som primária"
+
+#: src/FLTK/flgui.cpp:3153 src/FLTK/flgui.cpp:3171
+msgid "Left"
+msgstr "Esquerdo"
+
+#: src/FLTK/flgui.cpp:3154 src/FLTK/flgui.cpp:3172
+msgid "Select left audio channel"
+msgstr "Selecione o canal de áudio esquerdo"
+
+#: src/FLTK/flgui.cpp:3159 src/FLTK/flgui.cpp:3177
+msgid "Right"
+msgstr "Direito"
+
+#: src/FLTK/flgui.cpp:3160 src/FLTK/flgui.cpp:3178
+msgid "Select right audio channel"
+msgstr "Selecione o canal de áudio direito"
+
+#: src/FLTK/flgui.cpp:3165
+msgid "Secondary Audio Device"
+msgstr "Disp. de Áudio Secundário"
+
+#: src/FLTK/flgui.cpp:3166
+msgid "Select your secondary sound card device"
+msgstr "Escolha sua placa de som secundária"
+
+#: src/FLTK/flgui.cpp:3188 src/FLTK/flgui.cpp:3227
+msgid "Codec"
+msgstr "Codec"
+
+#: src/FLTK/flgui.cpp:3189
+msgid "Select streaming codec"
+msgstr "Selecione o codec de transmissão"
+
+#: src/FLTK/flgui.cpp:3210 src/FLTK/flgui.cpp:3252
+msgid "Bitrate"
+msgstr "Taxa de bits"
+
+#: src/FLTK/flgui.cpp:3211
+msgid "Select streaming bitrate"
+msgstr "Selecione o bitrate da transmissão"
+
+#: src/FLTK/flgui.cpp:3228
+msgid "Select recording codec"
+msgstr "Selecione o codec de gravação"
+
+#: src/FLTK/flgui.cpp:3253
+msgid "Select recording bitrate"
+msgstr "Selecione a taxa de bits para a gravação"
+
+#: src/FLTK/flgui.cpp:3265
+msgid "Advanced..."
+msgstr "Avançado..."
+
+#: src/FLTK/flgui.cpp:3271
+msgid "Buffer (ms)"
+msgstr "Buffer (ms)"
+
+#: src/FLTK/flgui.cpp:3280
+msgid "Resample Quality"
+msgstr "Qualidade de Resample"
+
+#: src/FLTK/flgui.cpp:3303
+msgid "Signal detection levels"
+msgstr "Níveis de detecção de sinal"
+
+#: src/FLTK/flgui.cpp:3306
+msgid "Signal present"
+msgstr "Sinal presente"
+
+#: src/FLTK/flgui.cpp:3313 src/FLTK/flgui.cpp:3323
+msgid "dB"
+msgstr "dB"
+
+#: src/FLTK/flgui.cpp:3316
+msgid "Signal absent"
+msgstr "Sinal ausente"
+
+#: src/FLTK/flgui.cpp:3330 src/FLTK/flgui.cpp:3607 src/FLTK/flgui.cpp:3911
+msgid "Stream"
+msgstr "Trans."
+
+#: src/FLTK/flgui.cpp:3332
+msgid "Update song name from file"
+msgstr "Atualizar o nome da música pelo arquivo"
+
+#: src/FLTK/flgui.cpp:3336
+msgid "Filename that holds the current song name"
+msgstr "Nome do arquivo que contém o nome da música atual"
+
+#: src/FLTK/flgui.cpp:3342
+msgid "Select file that holds the current song name"
+msgstr "Selecione o arquivo que contém o nome da música atual"
+
+#: src/FLTK/flgui.cpp:3347 src/FLTK/flgui.cpp:3380 src/FLTK/flgui.cpp:3498
+msgid "Activate"
+msgstr "Ativar"
+
+#: src/FLTK/flgui.cpp:3348 src/FLTK/flgui.cpp:3353
+msgid "Activate auto update song name from file"
+msgstr "Ativar atualização automática do nome da música por arquivo"
+
+#: src/FLTK/flgui.cpp:3352
+msgid "Read last line instead of first"
+msgstr "Ler última linha ao invés da primeira"
+
+#: src/FLTK/flgui.cpp:3359
+msgid "Update song name from application"
+msgstr "Atualizar o nome da música pela aplicação"
+
+#: src/FLTK/flgui.cpp:3363
+msgid "Changes the song through an running application"
+msgstr "Altera a música através de uma aplicação externa"
+
+#: src/FLTK/flgui.cpp:3368
+msgid "Title - Artist"
+msgstr "Título - Artista"
+
+#: src/FLTK/flgui.cpp:3373
+msgid "Artist - Title"
+msgstr "Artista - Título"
+
+#: src/FLTK/flgui.cpp:3386
+msgid "Update song name manually"
+msgstr "Atualizar o nome da música manualmente"
+
+#: src/FLTK/flgui.cpp:3390
+msgid "Current song name"
+msgstr "Nome da música atual"
+
+#: src/FLTK/flgui.cpp:3396 src/FLTK/fl_callbacks.cpp:1595
+msgid "OK"
+msgstr "OK"
+
+#: src/FLTK/flgui.cpp:3397
+msgid "Send current song name to the server"
+msgstr "Enviar o nome da música atual para o servidor"
+
+#: src/FLTK/flgui.cpp:3405
+msgid "Update song name delay"
+msgstr "Intervalo para atualizar o nome da música"
+
+#: src/FLTK/flgui.cpp:3409
+msgid "Introduces a delay until the song name is actually updated"
+msgstr "Introduz um atraso até que o nome da música seja atualizado"
+
+#: src/FLTK/flgui.cpp:3416
+msgid "Extend song name"
+msgstr "Nome estendido da música"
+
+#: src/FLTK/flgui.cpp:3419
+msgid "Prefix:"
+msgstr "Prefixo:"
+
+#: src/FLTK/flgui.cpp:3424
+msgid "Suffix:"
+msgstr "Sufixo:"
+
+#: src/FLTK/flgui.cpp:3434 src/FLTK/flgui.cpp:3563
+msgid "Start if signal is present for"
+msgstr "Iniciar se houver sinal por"
+
+#: src/FLTK/flgui.cpp:3435
+msgid ""
+"Start streaming if the audio level exceeds the \"Signal present\" level set "
+"in the \"Audio\" tab"
+msgstr ""
+"Iniciar transmissão se o nível de áudio exceder o campo “Sinal Presente” na "
+"aba “Áudio”"
+
+#: src/FLTK/flgui.cpp:3444 src/FLTK/flgui.cpp:3457 src/FLTK/flgui.cpp:3476
+#: src/FLTK/flgui.cpp:3573 src/FLTK/flgui.cpp:3586 src/FLTK/flgui.cpp:4392
+msgid "seconds"
+msgstr "segundos"
+
+#: src/FLTK/flgui.cpp:3447 src/FLTK/flgui.cpp:3576
+msgid "Stop if signal is absent for"
+msgstr "Parar se não houver sinal por"
+
+#: src/FLTK/flgui.cpp:3448
+msgid ""
+"Stop streaming if the audio level falls below the \"Signal absent level set "
+"in the \"Audio\" tab"
+msgstr ""
+"Parar transmissão se o nível de áudio ficar abaixo do campo “Sinal Ausente” "
+"da aba “Áudio”"
+
+#: src/FLTK/flgui.cpp:3460
+msgid "Start streaming after launch"
+msgstr "Iniciar transmissão após a inicialização"
+
+#: src/FLTK/flgui.cpp:3461
+msgid "Connect automatically to a server after launch"
+msgstr "Conectar automaticamente ao servidor ao inicializar"
+
+#: src/FLTK/flgui.cpp:3465
+msgid "Force reconnecting"
+msgstr "Forçar reconexão"
+
+#: src/FLTK/flgui.cpp:3466
+msgid "If enabled butt keeps reconnecting regardless of the error message"
+msgstr ""
+"Se habilitado o butt se mantém reconectando independente da mensagem de erro"
+
+#: src/FLTK/flgui.cpp:3470
+msgid "Reconnect delay:"
+msgstr "Intervalo de reconexão:"
+
+#: src/FLTK/flgui.cpp:3481
+msgid "Update song name from URL"
+msgstr "Atualizar nome da música por URL"
+
+#: src/FLTK/flgui.cpp:3485
+msgid "URL to get song name from"
+msgstr "URL para obter nome da música"
+
+#: src/FLTK/flgui.cpp:3490
+msgid "Update interval"
+msgstr "Intervalo de Atualização"
+
+#: src/FLTK/flgui.cpp:3491
+msgid "Update interval in seconds"
+msgstr "Atualizar intervalo em segundos"
+
+#: src/FLTK/flgui.cpp:3506
+msgid "Record"
+msgstr "Gravar"
+
+#: src/FLTK/flgui.cpp:3508
+msgid "Record File Name:"
+msgstr "Arquivo de Gravação:"
+
+#: src/FLTK/flgui.cpp:3509
+msgid "Record file name"
+msgstr "Arquivo de gravação"
+
+#: src/FLTK/flgui.cpp:3514
+msgid "Record Directory:"
+msgstr "Pasta de Gravação:"
+
+#: src/FLTK/flgui.cpp:3515
+msgid "Directory of recordings"
+msgstr "Pasta das gravações"
+
+#: src/FLTK/flgui.cpp:3521
+msgid "Select recording directory"
+msgstr "Selecionar a pasta de gravação"
+
+#: src/FLTK/flgui.cpp:3526
+msgid "Split file"
+msgstr "Dividir arquivo"
+
+#: src/FLTK/flgui.cpp:3529
+msgid "every"
+msgstr "a cada"
+
+#: src/FLTK/flgui.cpp:3532
+msgid "minutes"
+msgstr "minutos"
+
+#: src/FLTK/flgui.cpp:3534 src/FLTK/flgui.cpp:3535
+msgid "Sync to full hour"
+msgstr "Sincronizar a cada hora cheia"
+
+#: src/FLTK/flgui.cpp:3539
+msgid "Split now"
+msgstr "Dividir já"
+
+#: src/FLTK/flgui.cpp:3548 src/FLTK/flgui.cpp:3549
+msgid "Start recording when connected"
+msgstr "Iniciar gravação ao conectar"
+
+#: src/FLTK/flgui.cpp:3553
+msgid "Stop recording when disconnected"
+msgstr "Parar gravação ao desconectar"
+
+#: src/FLTK/flgui.cpp:3554
+msgid "Start recording when disconnected"
+msgstr "Iniciar gravação ao desconectar"
+
+#: src/FLTK/flgui.cpp:3558 src/FLTK/flgui.cpp:3559
+msgid "Start recording after launch"
+msgstr "Iniciar gravação após iniciar"
+
+#: src/FLTK/flgui.cpp:3564
+msgid ""
+"Start recording if the audio level exceeds the \"Signal present\" level set "
+"in the \"Audio\" tab"
+msgstr ""
+"Iniciar gravação se o nível de áudio exceder o campo “Sinal Presente” da aba "
+"“Áudio”"
+
+#: src/FLTK/flgui.cpp:3577
+msgid ""
+"Stop recording if the audio level falls below the \"Signal absent level set "
+"in the \"Audio\" tab"
+msgstr ""
+"Parar gravação se o nível do áudio ficar abaixo do campo “Sinal Ausente” da "
+"aba “Áudio”"
+
+#: src/FLTK/flgui.cpp:3589
+msgid "Overwrite existing files"
+msgstr "Sobrescrever arquivos existentes"
+
+#: src/FLTK/flgui.cpp:3597
+msgid "DSP"
+msgstr "DSP"
+
+#: src/FLTK/flgui.cpp:3599 src/FLTK/flgui.cpp:3903 src/FLTK/flgui.cpp:5829
+msgid "Reset"
+msgstr "Redefinir"
+
+#: src/FLTK/flgui.cpp:3604
+msgid "Equalizer"
+msgstr "Equalizador"
+
+#: src/FLTK/flgui.cpp:3611 src/FLTK/flgui.cpp:3915
+msgid "Rec"
+msgstr "Gravar"
+
+#: src/FLTK/flgui.cpp:3616
+msgid "Equalizer Preset"
+msgstr "Predefinições de Equalizador"
+
+#: src/FLTK/flgui.cpp:3681 src/FLTK/flgui.cpp:3703 src/FLTK/flgui.cpp:3725
+#: src/FLTK/flgui.cpp:3747 src/FLTK/flgui.cpp:3769 src/FLTK/flgui.cpp:3791
+#: src/FLTK/flgui.cpp:3813 src/FLTK/flgui.cpp:3835 src/FLTK/flgui.cpp:3857
+#: src/FLTK/flgui.cpp:3879 src/FLTK/flgui.cpp:3923 src/FLTK/flgui.cpp:3945
+#: src/FLTK/flgui.cpp:4013
+msgid "+0.0"
+msgstr "+0.0"
+
+#: src/FLTK/flgui.cpp:3685
+msgid "32Hz"
+msgstr "32Hz"
+
+#: src/FLTK/flgui.cpp:3707
+msgid "64Hz"
+msgstr "64Hz"
+
+#: src/FLTK/flgui.cpp:3729
+msgid "125Hz"
+msgstr "125Hz"
+
+#: src/FLTK/flgui.cpp:3751
+msgid "250Hz"
+msgstr "250Hz"
+
+#: src/FLTK/flgui.cpp:3773
+msgid "500Hz"
+msgstr "500Hz"
+
+#: src/FLTK/flgui.cpp:3795
+msgid "1kHz"
+msgstr "1kHz"
+
+#: src/FLTK/flgui.cpp:3817
+msgid "2kHz"
+msgstr "2kHz"
+
+#: src/FLTK/flgui.cpp:3839
+msgid "4kHz"
+msgstr "4kHz"
+
+#: src/FLTK/flgui.cpp:3883
+msgid "16kHz"
+msgstr "16kHz"
+
+#: src/FLTK/flgui.cpp:3908
+msgid "Dynamic Range Compressor"
+msgstr "Compressor de Intervalo Dinâmico"
+
+#: src/FLTK/flgui.cpp:3919
+msgid "Aggressive Mode"
+msgstr "Modo Agressivo"
+
+#: src/FLTK/flgui.cpp:3927
+msgid "Threshold"
+msgstr "Limite"
+
+#: src/FLTK/flgui.cpp:3949
+msgid "Ratio"
+msgstr "Taxa"
+
+#: src/FLTK/flgui.cpp:3967 src/FLTK/flgui.cpp:3990
+msgid "+0.00"
+msgstr "+0.00"
+
+#: src/FLTK/flgui.cpp:3971
+msgid "Attack"
+msgstr "Ataque"
+
+#: src/FLTK/flgui.cpp:3994
+msgid "Release"
+msgstr "Soltar"
+
+#: src/FLTK/flgui.cpp:4017
+msgid "MakeupGain"
+msgstr "Ganho"
+
+#: src/FLTK/flgui.cpp:4051 src/FLTK/flgui.cpp:4064
+msgid "MIDI"
+msgstr "MIDI"
+
+#: src/FLTK/flgui.cpp:4053
+msgid "MIDI Device"
+msgstr "Dispositivo MIDI"
+
+#: src/FLTK/flgui.cpp:4054
+msgid "Select your MIDI device"
+msgstr "Selecione seu dispositivo MIDI"
+
+#: src/FLTK/flgui.cpp:4059
+msgid "Rescan"
+msgstr "Buscar"
+
+#: src/FLTK/flgui.cpp:4060
+msgid "Rescan MIDI devices"
+msgstr "Buscar dispositivos MIDI"
+
+#: src/FLTK/flgui.cpp:4065
+msgid "MIDI signal indicator"
+msgstr "Indicador de sinal MIDI"
+
+#: src/FLTK/flgui.cpp:4077
+msgid "MIDI Commands"
+msgstr "Comandos MIDI"
+
+#: src/FLTK/flgui.cpp:4082
+msgid "Enable"
+msgstr "Habilitar"
+
+#: src/FLTK/flgui.cpp:4083
+msgid "Enable/Disable the selected MIDI command"
+msgstr "Habilita/Desabilita o comando MIDI selecionado"
+
+#: src/FLTK/flgui.cpp:4089
+msgid "Channel"
+msgstr "Canal"
+
+#: src/FLTK/flgui.cpp:4090
+msgid "Select MIDI channel"
+msgstr "Selecione o canal MIDI"
+
+#: src/FLTK/flgui.cpp:4148
+msgid "CC"
+msgstr "CC"
+
+#: src/FLTK/flgui.cpp:4149
+msgid "Select CC number"
+msgstr "Selecione o número CC"
+
+#: src/FLTK/flgui.cpp:4154 src/FLTK/fl_callbacks.cpp:6447
+msgid "Learn"
+msgstr "Aprender"
+
+#: src/FLTK/flgui.cpp:4155
+msgid "Activate to auto detect the channel and CC number"
+msgstr "Ative para detectar automaticamente o caham e o número CC"
+
+#: src/FLTK/flgui.cpp:4160
+msgid "CC Mode"
+msgstr "Modo CC"
+
+#: src/FLTK/flgui.cpp:4161
+msgid "Select CC mode"
+msgstr "Selecione o modo CC"
+
+#: src/FLTK/flgui.cpp:4180
+msgid "Soft takeover"
+msgstr "Assumir soft"
+
+#: src/FLTK/flgui.cpp:4181
+msgid "Prevents jumps when controlling a slider in absolute mode"
+msgstr "Previne pulos ao controlar um slider em modo absoluto"
+
+#: src/FLTK/flgui.cpp:4189
+msgid "TLS"
+msgstr "TLS"
+
+#: src/FLTK/flgui.cpp:4191 src/FLTK/flgui.cpp:4522
+msgid "SSL/TLS"
+msgstr "SSL/TLS"
+
+#: src/FLTK/flgui.cpp:4194
+msgid ""
+"If your server uses a certificate from\n"
+"Let's Encrypt or another well known\n"
+"CA, you can leave these fields blank."
+msgstr ""
+"Caso seu servidor use um certificado de\n"
+"Let's Encrypt ou outro CA conhecido,\n"
+"você pode deixar esses campos em branco."
+
+#: src/FLTK/flgui.cpp:4198
+msgid "CA Certificate File:"
+msgstr "Arquivo de Certificado CA:"
+
+#: src/FLTK/flgui.cpp:4199
+msgid "Certificate file"
+msgstr "Arquivo de Certificado"
+
+#: src/FLTK/flgui.cpp:4205
+msgid "Select certificate file"
+msgstr "Selecionar o arquivo de certificado"
+
+#: src/FLTK/flgui.cpp:4210
+msgid "CA Certificate Directory:"
+msgstr "Pasta de Certificado CA:"
+
+#: src/FLTK/flgui.cpp:4211
+msgid "Certificate directory"
+msgstr "Pasta do certificado"
+
+#: src/FLTK/flgui.cpp:4217
+msgid "Select certificate directory"
+msgstr "Selecionar a pasta de certificado"
+
+#: src/FLTK/flgui.cpp:4226
+msgid "GUI"
+msgstr "GUI"
+
+#: src/FLTK/flgui.cpp:4228
+msgid "Language"
+msgstr "Idioma"
+
+#: src/FLTK/flgui.cpp:4262
+msgid "Display Color"
+msgstr "Cor do Display"
+
+#: src/FLTK/flgui.cpp:4265
+msgid "Text"
+msgstr "Texto"
+
+#: src/FLTK/flgui.cpp:4266
+msgid "Select text color"
+msgstr "Selecione a cor do texto"
+
+#: src/FLTK/flgui.cpp:4272
+msgid "Background"
+msgstr "Cor Fundo"
+
+#: src/FLTK/flgui.cpp:4273
+msgid "Select background color"
+msgstr "Selecione a cor de fundo"
+
+#: src/FLTK/flgui.cpp:4281
+msgid "VU meter"
+msgstr "VU meter"
+
+#: src/FLTK/flgui.cpp:4284
+msgid "Gradient colors"
+msgstr "Cores gradientes"
+
+#: src/FLTK/flgui.cpp:4289
+msgid "Solid colors"
+msgstr "Cores sólidas"
+
+#: src/FLTK/flgui.cpp:4294
+msgid "Always show tabs"
+msgstr "Sempre mostrar abas"
+
+#: src/FLTK/flgui.cpp:4299
+msgid "Select lower range color"
+msgstr "Selecione a cor do limite mínimo"
+
+#: src/FLTK/flgui.cpp:4306
+msgid "Select mid range color"
+msgstr "Selecione a cor do limite médio"
+
+#: src/FLTK/flgui.cpp:4313
+msgid "Select high range color"
+msgstr "Selecione a cor do limite alto"
+
+#: src/FLTK/flgui.cpp:4320
+msgid "Low range start value (dB)"
+msgstr "Valor inicial do limite mínimo (dB)"
+
+#: src/FLTK/flgui.cpp:4324
+msgid "Mid range start value (dB)"
+msgstr "Valor inicial do limite médio (dB)"
+
+#: src/FLTK/flgui.cpp:4333
+msgid "High range start value (dB)"
+msgstr "Valor inicial do limite alto (dB)"
+
+#: src/FLTK/flgui.cpp:4343
+msgid "Misc"
+msgstr "Misc"
+
+#: src/FLTK/flgui.cpp:4346
+msgid "Attach settings window to main window"
+msgstr "Anexar janela de configurações na principal"
+
+#: src/FLTK/flgui.cpp:4347
+msgid "Attach this window to the butt window"
+msgstr "Anexar esta janela à do butt"
+
+#: src/FLTK/flgui.cpp:4351 src/FLTK/flgui.cpp:4352
+msgid "Stay always on top"
+msgstr "Sempre no topo"
+
+#: src/FLTK/flgui.cpp:4356 src/FLTK/flgui.cpp:4357
+msgid "Remember main window position"
+msgstr "Lembrar a posição da janela principal"
+
+#: src/FLTK/flgui.cpp:4361 src/FLTK/flgui.cpp:4362
+msgid "Hide log window after start up"
+msgstr "Ocultar janela de log após inicialização"
+
+#: src/FLTK/flgui.cpp:4366 src/FLTK/flgui.cpp:4367
+msgid "Change display mode every 5 seconds"
+msgstr "Alterar o modo de exibição a cada 5 segundos"
+
+#: src/FLTK/flgui.cpp:4371
+msgid "Start minimized"
+msgstr "Iniciar minimizado"
+
+#: src/FLTK/flgui.cpp:4372
+msgid "Minimize butt at startup"
+msgstr "Minimizar o butt na inicialização"
+
+#: src/FLTK/flgui.cpp:4376
+msgid "Disable gain control"
+msgstr "Desativar o controle de ganho"
+
+#: src/FLTK/flgui.cpp:4382
+msgid "Show listeners"
+msgstr "Mostrar número de ouvintes"
+
+#: src/FLTK/flgui.cpp:4383
+msgid "Show current listeners in the display (not always available)"
+msgstr "Mostrar o número atual de ouvintes no visor (nem sempre possível)"
+
+#: src/FLTK/flgui.cpp:4387
+msgid "Update rate:"
+msgstr "Taxa atualiz.:"
+
+#: src/FLTK/flgui.cpp:4397
+msgid "Custom window title:"
+msgstr "Título da janela personalizada:"
+
+#: src/FLTK/flgui.cpp:4398
+msgid "Define a custom window title"
+msgstr "Define um título personalizado para a janela"
+
+#: src/FLTK/flgui.cpp:4404
+msgid "Screen scaling [%]:"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:4405
+msgid "Change the GUI scaling factor (25% - 300%)"
+msgstr ""
+
+#: src/FLTK/flgui.cpp:4418
+msgid "Donate"
+msgstr "Doar"
+
+#: src/FLTK/flgui.cpp:4420
+msgid "Donation"
+msgstr "Doação"
+
+#: src/FLTK/flgui.cpp:4423
+msgid ""
+"Keeping this software up to date, adding\n"
+"new features and answering support mails\n"
+"takes a lot of time and effort. If you can\n"
+"afford it, please consider supporting this\n"
+"project.\n"
+"\n"
+"Thank you!"
+msgstr ""
+"Manter o software atualizado, adicionar novas\n"
+"funcionalidades e responder aos mails de\n"
+"suporte levam muito tempo e esforço. Se tiver\n"
+"condições, considere contribuir com este\n"
+"projeto.\n"
+"\n"
+"Muito obrigado!"
+
+#: src/FLTK/flgui.cpp:4428
+msgid "&Donate via PayPal"
+msgstr "&Doar via PayPal"
+
+#: src/FLTK/flgui.cpp:4432
+msgid "Become a &patron"
+msgstr "Tornar-se um &patron"
+
+#: src/FLTK/flgui.cpp:4436
+msgid "&Apple Pay, Google Pay, CC and more"
+msgstr "&Apple Pay, Google Pay, CC e outros"
+
+#: src/FLTK/flgui.cpp:4440
+msgid "&Bitcoin && Co"
+msgstr "&Bitcoin && Co"
+
+#: src/FLTK/flgui.cpp:4455 src/FLTK/flgui.cpp:4576
+msgid "Name:"
+msgstr "Nome:"
+
+#: src/FLTK/flgui.cpp:4459
+msgid "Address:"
+msgstr "Endereço:"
+
+#: src/FLTK/flgui.cpp:4463
+msgid "Port:"
+msgstr "Porta:"
+
+#: src/FLTK/flgui.cpp:4467
+msgid "Password:"
+msgstr "Senha:"
+
+#: src/FLTK/flgui.cpp:4472
+msgid "Icecast mountpoint:"
+msgstr "Montagem do Icecast:"
+
+#: src/FLTK/flgui.cpp:4476
+msgid "Icecast user:"
+msgstr "Usuário Icecast:"
+
+#: src/FLTK/flgui.cpp:4480 src/FLTK/fl_callbacks.cpp:1135
+#: src/FLTK/fl_callbacks.cpp:1214 src/FLTK/fl_callbacks.cpp:1624
+msgid "Show"
+msgstr "Exibir"
+
+#: src/FLTK/flgui.cpp:4481
+msgid "show/hide password"
+msgstr "exibir/ocultar senha"
+
+#: src/FLTK/flgui.cpp:4485
+msgid "Type"
+msgstr "Tipo"
+
+#: src/FLTK/flgui.cpp:4488
+msgid "Shoutcast"
+msgstr "Shoutcast"
+
+#: src/FLTK/flgui.cpp:4493
+msgid "Icecast"
+msgstr "Icecast"
+
+#: src/FLTK/flgui.cpp:4498
+msgid "WebRTC"
+msgstr "WebRTC"
+
+#: src/FLTK/flgui.cpp:4503
+msgid "Radio.co"
+msgstr "Radio.co"
+
+#: src/FLTK/flgui.cpp:4510 src/FLTK/flgui.cpp:4612
+msgid "&Cancel"
+msgstr "&Cancelar"
+
+#: src/FLTK/flgui.cpp:4514 src/FLTK/flgui.cpp:4616
+msgid "&ADD"
+msgstr "&ADICIONAR"
+
+#: src/FLTK/flgui.cpp:4525
+msgid "Use SSL/TLS"
+msgstr "Usar SSL/TLS"
+
+#: src/FLTK/flgui.cpp:4528
+msgid "Revoke certificate trust"
+msgstr "Revogar certificado"
+
+#: src/FLTK/flgui.cpp:4534
+msgid "Radio.co Stations"
+msgstr "Estações Radio.co"
+
+#: src/FLTK/flgui.cpp:4537
+msgid "Get Stations"
+msgstr "Obter Estações"
+
+#: src/FLTK/flgui.cpp:4541
+msgid "Select all"
+msgstr "Selecionar tudo"
+
+#: src/FLTK/flgui.cpp:4545
+msgid "Deselect all"
+msgstr "Selecionar nenhum"
+
+#: src/FLTK/flgui.cpp:4549
+msgid "Use legacy Icecast protocol"
+msgstr "Usar protocolo legado do Icecast"
+
+#: src/FLTK/flgui.cpp:4550
+msgid ""
+"Activate this if you want to use the older SOURCE protocol instead of the "
+"newer PUT protocol"
+msgstr ""
+"Ative isso caso queira utilizar o protocolo antigo SOURCE ao invés do novo "
+"protocolo PUT"
+
+#: src/FLTK/flgui.cpp:4554
+msgid "ICE server (optional):"
+msgstr "Servidor ICE (opcional):"
+
+#: src/FLTK/flgui.cpp:4557
+msgid "WebRTC (WHIP) URL:"
+msgstr "WebRTC (WHIP) URL:"
+
+#: src/FLTK/flgui.cpp:4560
+msgid "Bearer token (optional):"
+msgstr "Bearer token (optional):"
+
+#: src/FLTK/flgui.cpp:4563
+msgid "Custom listener URL (optional):"
+msgstr "URL para números de ouvintes (opcional):"
+
+#: src/FLTK/flgui.cpp:4567
+msgid "Custom listener mountpoint (optional):"
+msgstr "Ponto de montagem para números de ouvintes (optional):"
+
+#: src/FLTK/flgui.cpp:4577
+msgid "The name of your new ICY-entrie"
+msgstr "O nome do seu novo ICY-entrie"
+
+#: src/FLTK/flgui.cpp:4581
+msgid "Description:"
+msgstr "Descrição:"
+
+#: src/FLTK/flgui.cpp:4585
+msgid "Genre:"
+msgstr "Gênero:"
+
+#: src/FLTK/flgui.cpp:4589
+msgid "URL:"
+msgstr "URL:"
+
+#: src/FLTK/flgui.cpp:4593
+msgid "ICQ:"
+msgstr "ICQ:"
+
+#: src/FLTK/flgui.cpp:4597
+msgid "IRC:"
+msgstr "IRC:"
+
+#: src/FLTK/flgui.cpp:4601
+msgid "AIM:"
+msgstr "AIM:"
+
+#: src/FLTK/flgui.cpp:4605
+msgid "Make server public"
+msgstr "Tornar servidor público"
+
+#: src/FLTK/flgui.cpp:4608
+msgid "Expand variables"
+msgstr "Expandir variáveis"
+
+#: src/FLTK/flgui.cpp:4609
+msgid "Activate to expand date variables in name and description"
+msgstr "Ative para expandir as variáveis de data em nomes e descrições"
+
+#: src/FLTK/flgui.cpp:4639
+msgid "Donate Cryptocurrency"
+msgstr "Doar criptomoeda"
+
+#: src/FLTK/flgui.cpp:4650
+msgid "Bitcoin"
+msgstr "Bitcoin"
+
+#: src/FLTK/flgui.cpp:4655 src/FLTK/flgui.cpp:4664 src/FLTK/flgui.cpp:4673
+msgid "Copy"
+msgstr "Copiar"
+
+#: src/FLTK/flgui.cpp:4659
+msgid "Litecoin"
+msgstr "Litecoin"
+
+#: src/FLTK/flgui.cpp:4668
+msgid "Monero"
+msgstr "Monero"
+
+#: src/FLTK/flgui.cpp:4677 src/FLTK/flgui.cpp:5233 src/FLTK/flgui.cpp:5812
+#: src/FLTK/flgui.cpp:6020
+msgid "&Close"
+msgstr "&Fechar"
+
+#: src/FLTK/flgui.cpp:4683
+msgid "Streaming Codec Settings"
+msgstr "Configurações do Codec de Transmissão"
+
+#: src/FLTK/flgui.cpp:4696 src/FLTK/flgui.cpp:5252
+msgid "Encoding Quality"
+msgstr "Qualidade do Encoding"
+
+#: src/FLTK/flgui.cpp:4732 src/FLTK/flgui.cpp:5288
+msgid "Stereo Mode"
+msgstr "Modo Estéreo"
+
+#: src/FLTK/flgui.cpp:4747 src/FLTK/flgui.cpp:5013 src/FLTK/flgui.cpp:5132
+#: src/FLTK/flgui.cpp:5199 src/FLTK/flgui.cpp:5303 src/FLTK/flgui.cpp:5569
+#: src/FLTK/flgui.cpp:5649 src/FLTK/flgui.cpp:5755
+msgid "Bitrate Mode"
+msgstr "Modo de Taxa de Bits"
+
+#: src/FLTK/flgui.cpp:4765 src/FLTK/flgui.cpp:5081 src/FLTK/flgui.cpp:5321
+#: src/FLTK/flgui.cpp:5661
+msgid "Quality"
+msgstr "Qualidade"
+
+#: src/FLTK/flgui.cpp:4801 src/FLTK/flgui.cpp:5357
+msgid "Min. Bitrate"
+msgstr "Tx. Bits Min."
+
+#: src/FLTK/flgui.cpp:4858 src/FLTK/flgui.cpp:5414
+msgid "Max. Bitrate"
+msgstr "Tx. Bits Max."
+
+#: src/FLTK/flgui.cpp:4915 src/FLTK/flgui.cpp:5471
+msgid "Force"
+msgstr "Forçar"
+
+#: src/FLTK/flgui.cpp:4916 src/FLTK/flgui.cpp:5472
+msgid "Strictly enforce mininum Bitrate (-F option of the lame encoder)"
+msgstr "Forçar taxa de bits mínima (Opção -F do lame encoder)"
+
+#: src/FLTK/flgui.cpp:4922 src/FLTK/flgui.cpp:5515
+msgid "Lowpass (kHz)"
+msgstr "Passa-baixo (kHz)"
+
+#: src/FLTK/flgui.cpp:4925 src/FLTK/flgui.cpp:4950 src/FLTK/flgui.cpp:5518
+#: src/FLTK/flgui.cpp:5543
+msgid "Frequency"
+msgstr "Frequência"
+
+#: src/FLTK/flgui.cpp:4931 src/FLTK/flgui.cpp:4956 src/FLTK/flgui.cpp:5524
+#: src/FLTK/flgui.cpp:5549
+msgid "Width"
+msgstr "Largura"
+
+#: src/FLTK/flgui.cpp:4947 src/FLTK/flgui.cpp:5540
+msgid "Highpass (kHz)"
+msgstr "Passa-alto (kHz)"
+
+#: src/FLTK/flgui.cpp:4972 src/FLTK/flgui.cpp:5478
+msgid "Resampling"
+msgstr "Reamostrando"
+
+#: src/FLTK/flgui.cpp:4973 src/FLTK/flgui.cpp:5479
+msgid "Resample to the selected sample rate"
+msgstr "Reamostrar para a taxa de amostragem selecionada"
+
+#: src/FLTK/flgui.cpp:5011 src/FLTK/flgui.cpp:5567
+msgid "OGG"
+msgstr "OGG"
+
+#: src/FLTK/flgui.cpp:5028 src/FLTK/flgui.cpp:5584
+msgid "VBR Quality"
+msgstr "Qualidade VBR"
+
+#: src/FLTK/flgui.cpp:5067 src/FLTK/flgui.cpp:5623
+msgid "VBR min. Bitrate"
+msgstr "Taxa mín. do VBR"
+
+#: src/FLTK/flgui.cpp:5072 src/FLTK/flgui.cpp:5628
+msgid "VBR max. Bitrate"
+msgstr "Taxa máx. do VBR"
+
+#: src/FLTK/flgui.cpp:5120 src/FLTK/flgui.cpp:5637
+msgid "Optimize for"
+msgstr "Otimizar para"
+
+#: src/FLTK/flgui.cpp:5144 src/FLTK/flgui.cpp:5700
+msgid "Max. Bandwidth"
+msgstr "Banda Máxima"
+
+#: src/FLTK/flgui.cpp:5167 src/FLTK/flgui.cpp:5723
+msgid "AAC"
+msgstr "AAC"
+
+#: src/FLTK/flgui.cpp:5169 src/FLTK/flgui.cpp:5725
+msgid "Profile"
+msgstr "Perfil"
+
+#: src/FLTK/flgui.cpp:5187 src/FLTK/flgui.cpp:5743
+msgid "Afterburner"
+msgstr "Afterburner"
+
+#: src/FLTK/flgui.cpp:5215 src/FLTK/flgui.cpp:5771 src/FLTK/flgui.cpp:5789
+msgid "Bit depth"
+msgstr "Resolução de bits"
+
+#: src/FLTK/flgui.cpp:5217 src/FLTK/flgui.cpp:5773 src/FLTK/flgui.cpp:5791
+msgid "16 bit"
+msgstr "16 bit"
+
+#: src/FLTK/flgui.cpp:5222 src/FLTK/flgui.cpp:5778 src/FLTK/flgui.cpp:5801
+msgid "24 bit"
+msgstr "24 bit"
+
+#: src/FLTK/flgui.cpp:5239
+msgid "Recording Codec Settings"
+msgstr "Configurações de Codec de Gravação"
+
+#: src/FLTK/flgui.cpp:5796
+msgid "32 bit"
+msgstr "32 bit"
+
+#: src/FLTK/flgui.cpp:5818
+msgid "butt audio mixer"
+msgstr "mixer de áudio do butt"
+
+#: src/FLTK/flgui.cpp:5834
+msgid "Audio Mixer"
+msgstr "Mixer de Áudio"
+
+#: src/FLTK/flgui.cpp:5837 src/FLTK/flgui.cpp:5867 src/FLTK/flgui.cpp:5897
+#: src/FLTK/flgui.cpp:5920 src/FLTK/flgui.cpp:5943
+msgid "+0.0 dB"
+msgstr "+0.0 dB"
+
+#: src/FLTK/flgui.cpp:5842 src/FLTK/flgui.cpp:5985
+msgid ""
+"Primary\n"
+"Device"
+msgstr ""
+"Dispositivo\n"
+"Primário"
+
+#: src/FLTK/flgui.cpp:5860 src/FLTK/flgui.cpp:5861 src/FLTK/flgui.cpp:5890
+#: src/FLTK/flgui.cpp:5891
+msgid "Mute"
+msgstr "Mudo"
+
+#: src/FLTK/flgui.cpp:5872 src/FLTK/flgui.cpp:5993
+msgid ""
+"Secondary\n"
+"Device"
+msgstr ""
+"Dispositivo\n"
+"Secundário"
+
+#: src/FLTK/flgui.cpp:5902
+msgid ""
+"Streaming\n"
+"Gain"
+msgstr ""
+"Ganho da\n"
+"Transmissão"
+
+#: src/FLTK/flgui.cpp:5925
+msgid ""
+"Recording\n"
+"Gain"
+msgstr ""
+"Ganho de\n"
+"Gravação"
+
+#: src/FLTK/flgui.cpp:5948
+msgid ""
+"Master\n"
+"Gain"
+msgstr ""
+"Ganho\n"
+"Principal"
+
+#: src/FLTK/flgui.cpp:5966
+msgid ""
+"\n"
+"Cross Fader"
+msgstr ""
+"\n"
+"Cross Fader"
+
+#: src/FLTK/flgui.cpp:5989
+msgid "|"
+msgstr "|"
+
+#: src/FLTK/flgui.cpp:6001
+msgid "Alert"
+msgstr "Alerta"
+
+#: src/FLTK/flgui.cpp:6012
+msgid "&Open the manual"
+msgstr "&Abrir o manual"
+
+#: src/FLTK/flgui.cpp:6016
+msgid ""
+"Could not find aac library.\n"
+"\n"
+"Please follow the instructions in the manual\n"
+"for adding aac support."
+msgstr ""
+"Impossível encontrar a biblioteca aac.\n"
+"\n"
+"Favor seguir as instruções no manual\n"
+"para adicionar suporte ao aac."
+
+#: src/FLTK/fl_timer_funcs.cpp:318
+#, c-format
+msgid ""
+"stream sent\n"
+"%0.2lfMB"
+msgstr ""
+"enviando\n"
+"%0.2lfMB"
+
+#: src/FLTK/fl_timer_funcs.cpp:323
+#, c-format
+msgid ""
+"stream time\n"
+"%s"
+msgstr ""
+"tempo de stream\n"
+"%s"
+
+# Will be shown in the main display and thus
+# may only contain ascii-characters. When
+# in doubt just keep "Listeners". Also the
+# string length should not exceed 10
+# characters.
+#: src/FLTK/fl_timer_funcs.cpp:330
+#, c-format
+msgid ""
+"On Air\n"
+"Listeners %5d"
+msgstr ""
+"No Ar\n"
+"Ouvintes %5d"
+
+# Will be shown in the main display and thus
+# may only contain ascii-characters. When
+# in doubt just keep "Listeners>". Also the
+# string length should not exceed 10
+# characters.
+#: src/FLTK/fl_timer_funcs.cpp:333
+#, c-format
+msgid ""
+"On Air\n"
+"Listeners>%5d"
+msgstr ""
+"No Ar\n"
+"Ouvintes>%5d"
+
+# Will be shown in the main display and thus
+# may only contain ascii-characters. When
+# in doubt just keep "On Air"
+#: src/FLTK/fl_timer_funcs.cpp:337
+#, c-format
+msgid "On Air"
+msgstr "No Ar"
+
+#: src/FLTK/fl_timer_funcs.cpp:343
+#, c-format
+msgid ""
+"record time\n"
+"%s"
+msgstr ""
+"tempo gravando\n"
+"%s"
+
+#: src/FLTK/fl_timer_funcs.cpp:348
+#, c-format
+msgid ""
+"record size\n"
+"%0.2lfMB"
+msgstr ""
+"tamanho gravado\n"
+"%0.2lfMB"
+
+#: src/FLTK/fl_timer_funcs.cpp:479
+#, c-format
+msgid ""
+"ERROR: Connection lost\n"
+"reconnecting in %d seconds..."
+msgstr ""
+"ERRO: Conexão perdida\n"
+"reconectando em %d segundos..."
+
+#: src/FLTK/fl_timer_funcs.cpp:483
+msgid ""
+"ERROR: Connection lost\n"
+"reconnecting..."
+msgstr ""
+"ERRO: Conexão perdida\n"
+"reconectando..."
+
+#: src/FLTK/fl_timer_funcs.cpp:608
+msgid "Listeners"
+msgstr "Ouvintes"
+
+#: src/FLTK/fl_timer_funcs.cpp:674
+msgid ""
+"Could not find a file extension in current filename\n"
+"Automatic file splitting is deactivated"
+msgstr ""
+"Impossível encontrar uma extensão de arquivo no nome atual\n"
+"A divisão automática de arquivos está desativada"
+
+#: src/FLTK/fl_timer_funcs.cpp:704
+msgid ""
+"Could not find a valid filename for next file\n"
+"butt keeps recording to current file"
+msgstr ""
+"Impossível achar um nome de arquivo válido para o próximo arquivo\n"
+"o butt manterá a gravação no arquivo atual"
+
+#: src/FLTK/fl_timer_funcs.cpp:717 src/FLTK/fl_callbacks.cpp:1032
+#, c-format
+msgid ""
+"Could not open:\n"
+"%s"
+msgstr ""
+"Impossível abrir:\n"
+"%s"
+
+#: src/FLTK/fl_timer_funcs.cpp:721 src/port_audio.cpp:942
+msgid "Recording to:"
+msgstr "Gravando em:"
+
+#: src/FLTK/fl_timer_funcs.cpp:964
+#, c-format
+msgid ""
+"Warning\n"
+"Could not open: %s.\n"
+"Will retry in 5 seconds"
+msgstr ""
+"Aviso\n"
+"Impossível abrir %s.\n"
+"Nova tentativa em 5 segundos"
+
+#: src/FLTK/fl_callbacks.cpp:145
+msgid "connecting"
+msgstr "conectando"
+
+#: src/FLTK/fl_callbacks.cpp:187
+msgid ""
+"Error: No server entry found.\n"
+"Please add a server in the settings-window."
+msgstr ""
+"Erro: Nenhuma entrada de servidor encontrada.\n"
+"Adicione um servidor na janela de configurações."
+
+#: src/FLTK/fl_callbacks.cpp:192
+msgid ""
+"Error: ogg vorbis encoder doesn't support bitrates\n"
+"lower than 48kbit"
+msgstr ""
+"Erro: o encoder de ogg vorbis não suporta taxas de bits\n"
+"menores que 48kbit"
+
+#: src/FLTK/fl_callbacks.cpp:200
+#, c-format
+msgid "Warning: %s is not supported by every Shoutcast version"
+msgstr "Aviso: %s não é suportado por todas versões do Shoutcast"
+
+#: src/FLTK/fl_callbacks.cpp:204
+msgid "Error: FLAC is not supported by ShoutCast"
+msgstr "Erro: ShoutCast não suporta FLAC"
+
+#: src/FLTK/fl_callbacks.cpp:211
+#, c-format
+msgid "Error: Radio.co supports only mp3 and aac"
+msgstr "Erro: O Radio.co suporta apenas mp3 e aac"
+
+#: src/FLTK/fl_callbacks.cpp:219
+#, c-format
+msgid "Error: WebRTC only supports opus"
+msgstr "Erro: WebRTC suporta apenas opus"
+
+#: src/FLTK/fl_callbacks.cpp:226
+#, c-format
+msgid "Connecting to %s via %s ..."
+msgstr "Conectando a %s via %s ..."
+
+#: src/FLTK/fl_callbacks.cpp:229
+#, c-format
+msgid "Connecting to %s:%u ..."
+msgstr "Conectando a %s:%u ..."
+
+#: src/FLTK/fl_callbacks.cpp:232
+#, c-format
+msgid "Connecting to %s:%u (%u) ..."
+msgstr "Conectando a %s:%u (%u) ..."
+
+#: src/FLTK/fl_callbacks.cpp:328
+msgid "Connection established"
+msgstr "Conexão estabelecida"
+
+#: src/FLTK/fl_callbacks.cpp:342 src/FLTK/fl_callbacks.cpp:4297
+#: src/FLTK/fl_callbacks.cpp:4303
+msgid "no"
+msgstr "não"
+
+#: src/FLTK/fl_callbacks.cpp:342 src/FLTK/fl_callbacks.cpp:4297
+#: src/FLTK/fl_callbacks.cpp:4303
+msgid "yes"
+msgstr "sim"
+
+#: src/FLTK/fl_callbacks.cpp:344
+#, c-format
+msgid "Device 1:\t%s\n"
+msgstr "Dispositivo 1:\t%s\n"
+
+#: src/FLTK/fl_callbacks.cpp:345
+#, c-format
+msgid "Device 2:\t%s\n"
+msgstr "Dispositivo 2:\t%s\n"
+
+#: src/FLTK/fl_callbacks.cpp:396
+#, c-format
+msgid "Connected to: %s"
+msgstr "Conectado a %s"
+
+#: src/FLTK/fl_callbacks.cpp:567 src/FLTK/fl_callbacks.cpp:1670
+msgid "The custom listener URL must start with http:// or https://"
+msgstr "A URL deve se iniciar em http:// ou https://"
+
+#: src/FLTK/fl_callbacks.cpp:574 src/FLTK/fl_callbacks.cpp:1677
+msgid ""
+"No mountpoint specified\n"
+"Setting mountpoint to \"stream\""
+msgstr ""
+"Nenhum ponto de montagem definido\n"
+"Definindo o ponto de montagem como \"stream\""
+
+#: src/FLTK/fl_callbacks.cpp:578 src/FLTK/fl_callbacks.cpp:1681
+msgid ""
+"No user specified\n"
+"Setting user to \"source\""
+msgstr ""
+"Nenhum usuário definido\n"
+"Definindo usuário como \"source\""
+
+#: src/FLTK/fl_callbacks.cpp:586 src/FLTK/fl_callbacks.cpp:1689
+msgid ""
+"Unsupported listener URL.\n"
+"The listener URL must end with status-json.xsl, 7.xsl, 7.html or contain "
+"stats?sid"
+msgstr ""
+"URL de ouvinte não suportada.\n"
+"A URL de ouvinte deve terminar com status-json.xsl, 7.xsl, 7.html ou conter "
+"stats?sid"
+
+#: src/FLTK/fl_callbacks.cpp:592 src/FLTK/fl_callbacks.cpp:1695
+#: src/FLTK/fl_callbacks.cpp:1858 src/FLTK/fl_callbacks.cpp:2546
+msgid "No name specified"
+msgstr "Nenhum nome definido"
+
+#: src/FLTK/fl_callbacks.cpp:597 src/FLTK/fl_callbacks.cpp:1700
+msgid ""
+"The number of characters of all your server names exeeds 100000\n"
+"Please reduce the number of characters of each server name"
+msgstr ""
+"O número de caracteres de todos os nomes de servidor excedem 1000\n"
+"Reduza o número de caracteres de cada nome de servidor"
+
+#: src/FLTK/fl_callbacks.cpp:603 src/FLTK/fl_callbacks.cpp:1706
+msgid "Newline characters and [];/\\ are not allowed within the server name"
+msgstr ""
+"Caracteres de quebra de linha e [];/\\ não são permitidos para o nome de "
+"servidor"
+
+#: src/FLTK/fl_callbacks.cpp:608 src/FLTK/fl_callbacks.cpp:1711
+msgid "No address specified"
+msgstr "Nenhum endereço definido"
+
+#: src/FLTK/fl_callbacks.cpp:612 src/FLTK/fl_callbacks.cpp:1715
+msgid "No password specified"
+msgstr "Nenhuma senha especificada"
+
+#: src/FLTK/fl_callbacks.cpp:616 src/FLTK/fl_callbacks.cpp:1719
+msgid "No port specified"
+msgstr "Nenhuma porta definida"
+
+#: src/FLTK/fl_callbacks.cpp:620 src/FLTK/fl_callbacks.cpp:1723
+msgid ""
+"Invalid port number\n"
+"The port number must be between 1 and 65535"
+msgstr ""
+"Número de porta inválido\n"
+"O número da porta deve estar entre 1 e 65535"
+
+#: src/FLTK/fl_callbacks.cpp:627 src/FLTK/fl_callbacks.cpp:1730
+msgid "No WHIP URL specified"
+msgstr "Nenhuma URL WHIP especificada"
+
+#: src/FLTK/fl_callbacks.cpp:636 src/FLTK/fl_callbacks.cpp:1741
+#: src/FLTK/fl_callbacks.cpp:2565
+msgid "Server name already exist!"
+msgstr "Nome de servidor já existe!"
+
+#: src/FLTK/fl_callbacks.cpp:965
+msgid "stop recording?"
+msgstr "parar gravação?"
+
+#: src/FLTK/fl_callbacks.cpp:965 src/FLTK/fl_funcs.cpp:1526
+msgid "No"
+msgstr "Não"
+
+#: src/FLTK/fl_callbacks.cpp:965
+msgid "Yes"
+msgstr "Sim"
+
+#: src/FLTK/fl_callbacks.cpp:1004
+msgid "No recording filename specified"
+msgstr "Nenhum arquivo de gravação especificado"
+
+#: src/FLTK/fl_callbacks.cpp:1014
+#, c-format
+msgid "%s already exists!"
+msgstr "%s já existe!"
+
+#: src/FLTK/fl_callbacks.cpp:1014
+msgid "overwrite"
+msgstr "sobrescrever"
+
+#: src/FLTK/fl_callbacks.cpp:1014
+msgid "cancel"
+msgstr "cancelar"
+
+#: src/FLTK/fl_callbacks.cpp:1014
+msgid "append"
+msgstr "acrescentar"
+
+#: src/FLTK/fl_callbacks.cpp:1020
+msgid "Recording canceled"
+msgstr "Gravação cancelada"
+
+#: src/FLTK/fl_callbacks.cpp:1089 src/FLTK/fl_funcs.cpp:1372
+msgid "Hide log"
+msgstr "Ocultar log"
+
+#: src/FLTK/fl_callbacks.cpp:1122
+msgid "Add Server"
+msgstr "Adicionar servidor"
+
+#: src/FLTK/fl_callbacks.cpp:1175
+msgid "Edit Server"
+msgstr "Editar servidor"
+
+#: src/FLTK/fl_callbacks.cpp:1180
+msgid "Radio.co stations cannot be edited."
+msgstr "Estações Radio.co não podem ser editadas."
+
+#: src/FLTK/fl_callbacks.cpp:1266
+msgid "Add Server Infos"
+msgstr "Adicionar informações de Servidor"
+
+#: src/FLTK/fl_callbacks.cpp:1301
+msgid "Song update failed: WebRTC does not support song names"
+msgstr "Falha ao atualizar música: O WebRTC não suporta nomes de músicas"
+
+#: src/FLTK/fl_callbacks.cpp:1344
+#, c-format
+msgid ""
+"Updated songname to:\n"
+"%s\n"
+msgstr ""
+"Nome da música atualizado para:\n"
+"%s\n"
+
+#: src/FLTK/fl_callbacks.cpp:1353
+msgid "Updating songname failed"
+msgstr "Atualização do nome da música falhou"
+
+#: src/FLTK/fl_callbacks.cpp:1427
+#, c-format
+msgid "Audio buffer has been set to %d ms"
+msgstr "O buffer de audio foi ajustado para %d ms"
+
+#: src/FLTK/fl_callbacks.cpp:1593
+msgid ""
+"butt will open Radio.co in a new browser window.\n"
+"\n"
+"Login to Radio.co and allow butt access to your account."
+msgstr ""
+"o butt irá abrir o Radio.co em uma nova janela do navegador.\n"
+"\n"
+"Realize o login na Radio.co para permitir ao butt acesso à sua conta."
+
+#: src/FLTK/fl_callbacks.cpp:1619
+msgid "Hide"
+msgstr "Ocultar"
+
+#: src/FLTK/fl_callbacks.cpp:1639
+msgid "Could not revoke trust for certificate"
+msgstr "Impossível revogar o certificado"
+
+#: src/FLTK/fl_callbacks.cpp:1863 src/FLTK/fl_callbacks.cpp:2552
+msgid ""
+"The number of characters of all your icy names exeeds 100000\n"
+"Please reduce the number of characters of each icy name"
+msgstr ""
+"O número de caracteres de todos seus nomes icy excedem 1000\n"
+"Reduza o número de caracteres de cada nome icy"
+
+#: src/FLTK/fl_callbacks.cpp:1869 src/FLTK/fl_callbacks.cpp:2558
+msgid "Newline characters and [];/\\ are not allowed within the icy name"
+msgstr "Caracteres de quebra de linha e [];/\\ não são permitidas no nome icy"
+
+#: src/FLTK/fl_callbacks.cpp:1878
+msgid "Icy name already exist!"
+msgstr "Nome icy já existe!"
+
+#: src/FLTK/fl_callbacks.cpp:2003 src/FLTK/fl_callbacks.cpp:2016
+#: src/FLTK/fl_callbacks.cpp:2030 src/FLTK/fl_callbacks.cpp:2045
+#: src/FLTK/fl_callbacks.cpp:2234 src/FLTK/fl_callbacks.cpp:2247
+#: src/FLTK/fl_callbacks.cpp:2261 src/FLTK/fl_callbacks.cpp:2276
+#: src/FLTK/fl_callbacks.cpp:2291
+msgid ""
+"Warning:\n"
+"The stream Sample-/Bitrate combination is invalid"
+msgstr ""
+"Atenção:\n"
+"A combinação de Sample/Taxa de Bits da transmissão é inválida"
+
+#: src/FLTK/fl_callbacks.cpp:2009 src/FLTK/fl_callbacks.cpp:2022
+#: src/FLTK/fl_callbacks.cpp:2036 src/FLTK/fl_callbacks.cpp:2051
+msgid "The previous values have been set\n"
+msgstr "Os valores anteriores foram atribuídos\n"
+
+#: src/FLTK/fl_callbacks.cpp:2057
+#, c-format
+msgid "Stream bitrate set to: %dk"
+msgstr "Taxa de bits da transmissão configurada para: %dk"
+
+#: src/FLTK/fl_callbacks.cpp:2143 src/FLTK/fl_callbacks.cpp:2156
+#: src/FLTK/fl_callbacks.cpp:2170 src/FLTK/fl_callbacks.cpp:2185
+#: src/FLTK/fl_callbacks.cpp:2314 src/FLTK/fl_callbacks.cpp:2327
+#: src/FLTK/fl_callbacks.cpp:2341 src/FLTK/fl_callbacks.cpp:2356
+#: src/FLTK/fl_callbacks.cpp:2370
+msgid ""
+"Warning:\n"
+"The record Sample-/Bitrate combination is invalid"
+msgstr ""
+"Aviso:\n"
+"A combinação de Sample/Bitrate de gravação é inválida"
+
+#: src/FLTK/fl_callbacks.cpp:2149 src/FLTK/fl_callbacks.cpp:2162
+#: src/FLTK/fl_callbacks.cpp:2176 src/FLTK/fl_callbacks.cpp:2191
+#: src/FLTK/fl_callbacks.cpp:2240 src/FLTK/fl_callbacks.cpp:2253
+#: src/FLTK/fl_callbacks.cpp:2267 src/FLTK/fl_callbacks.cpp:2282
+#: src/FLTK/fl_callbacks.cpp:2297 src/FLTK/fl_callbacks.cpp:2320
+#: src/FLTK/fl_callbacks.cpp:2333 src/FLTK/fl_callbacks.cpp:2347
+#: src/FLTK/fl_callbacks.cpp:2362 src/FLTK/fl_callbacks.cpp:2376
+msgid "The previous values have been set"
+msgstr "Os valores anteriores foram atribuídos"
+
+#: src/FLTK/fl_callbacks.cpp:2197
+#, c-format
+msgid "Record bitrate set to: %dk"
+msgstr "Taxa de bits de gravação setado para: %dk"
+
+#: src/FLTK/fl_callbacks.cpp:2384
+#, c-format
+msgid "Samplerate set to: %dHz"
+msgstr "Samplerate setado para: %dHz"
+
+#: src/FLTK/fl_callbacks.cpp:2450
+msgid "Channels set to: stereo"
+msgstr "Canais configurados como: estéreo"
+
+#: src/FLTK/fl_callbacks.cpp:2513
+msgid "Channels set to: mono"
+msgstr "Canais configurados como: mono"
+
+#: src/FLTK/fl_callbacks.cpp:2660
+msgid "Edit Server Infos"
+msgstr "Editar Informações do Servidor"
+
+#: src/FLTK/fl_callbacks.cpp:2697 src/FLTK/fl_callbacks.cpp:2750
+msgid ""
+"Primary and secondary audio device are both ASIO devices.\n"
+"You can not use two ASIO devices at the same time.\n"
+"Please select a different device.\n"
+msgstr ""
+"Ambos os dispositivos de áudio primário e secundário são ASIO.\n"
+"Não é possível utilizar dois dispositivos ASIO ao mesmo tempo.\n"
+"Favor selecionar um dispositivo diferente.\n"
+
+#: src/FLTK/fl_callbacks.cpp:2718 src/FLTK/fl_callbacks.cpp:4177
+msgid ""
+"butt could not open selected audio device.\n"
+"Please try another device.\n"
+msgstr ""
+"butt não conseguiu abrir o dispositivo de áudio selecionado.\n"
+"Por favor, tente outro dispositivo.\n"
+
+#: src/FLTK/fl_callbacks.cpp:2733
+#, c-format
+msgid ""
+"Primary device:\n"
+"%s\n"
+msgstr ""
+"Dispositivo primário:\n"
+"%s\n"
+
+#: src/FLTK/fl_callbacks.cpp:2770
+msgid ""
+"butt could not open secondary audio device.\n"
+"Please try another device.\n"
+msgstr ""
+"o butt não pode abrir o dispositivo de áudio secundário.\n"
+"Favor tentar outro dispositivo.\n"
+
+#: src/FLTK/fl_callbacks.cpp:2784
+#, c-format
+msgid ""
+"Secondary device:\n"
+"%s\n"
+msgstr ""
+"Dispositivo secundário:\n"
+"%s\n"
+
+#: src/FLTK/fl_callbacks.cpp:2895 src/FLTK/fl_callbacks.cpp:3073
+msgid ""
+"MP3 encoder doesn't support current\n"
+"Sample-/Bitrate combination"
+msgstr ""
+"O encoder de MP3 não suporta a combinação\n"
+"de Sample/Taxa de bits atual"
+
+#: src/FLTK/fl_callbacks.cpp:2916
+msgid "Stream codec set to mp3"
+msgstr "Codec de transmissão setado para mp3"
+
+#: src/FLTK/fl_callbacks.cpp:2928 src/FLTK/fl_callbacks.cpp:3113
+msgid ""
+"OGG Vorbis encoder doesn't support current\n"
+"Sample-/Bitrate combination"
+msgstr ""
+"O encoder de OGG Vorbis não suporta a combinação\n"
+"de Sample/Taxa de bits atual"
+
+#: src/FLTK/fl_callbacks.cpp:2949
+msgid "Stream codec set to ogg/vorbis"
+msgstr "Codec de transmissão setado para ogg/vorbis"
+
+#: src/FLTK/fl_callbacks.cpp:2960 src/FLTK/fl_callbacks.cpp:3152
+msgid ""
+"Opus encoder doesn't support current\n"
+"Sample-/Bitrate combination"
+msgstr ""
+"O encoder de Opus não suporta a combinação\n"
+"de Sample/Taxa de bits atual"
+
+#: src/FLTK/fl_callbacks.cpp:2980
+msgid "Stream codec set to opus"
+msgstr "Codec de transmissão setado para opus"
+
+#: src/FLTK/fl_callbacks.cpp:3012 src/FLTK/fl_callbacks.cpp:3214
+msgid ""
+"AAC encoder doesn't support current\n"
+"Sample-/Bitrate combination"
+msgstr ""
+"O encoder de AAC não suporta a combinação\n"
+"de Sample/Taxa de bits atual"
+
+#: src/FLTK/fl_callbacks.cpp:3033
+msgid "Stream codec set to aac"
+msgstr "Codec de transmissão setado para aac"
+
+#: src/FLTK/fl_callbacks.cpp:3043 src/FLTK/fl_callbacks.cpp:3253
+msgid "ERROR: While initializing flac settings"
+msgstr "ERRO: Ao inicializar as configurações de flac"
+
+#: src/FLTK/fl_callbacks.cpp:3061
+msgid "Stream codec set to flac"
+msgstr "Codec de transmissão setado para flac"
+
+#: src/FLTK/fl_callbacks.cpp:3102
+msgid "Record codec set to mp3"
+msgstr "Codec de gravação setado para mp3"
+
+#: src/FLTK/fl_callbacks.cpp:3141
+msgid "Record codec set to ogg/vorbis"
+msgstr "Codec de gravação setado para ogg/vorbis"
+
+#: src/FLTK/fl_callbacks.cpp:3180
+msgid "Record codec set to opus"
+msgstr "Codec de gravação setado para opus"
+
+#: src/FLTK/fl_callbacks.cpp:3243
+msgid "Record codec set to aac"
+msgstr "Codec de gravação setado para aac"
+
+#: src/FLTK/fl_callbacks.cpp:3279
+msgid "Record codec set to flac"
+msgstr "Codec de gravação setado para flac"
+
+#: src/FLTK/fl_callbacks.cpp:3295
+msgid "Record codec set to wav"
+msgstr "Codec de gravação setado para wav"
+
+#: src/FLTK/fl_callbacks.cpp:3330
+msgid "Select certificate file..."
+msgstr "Selecionar certificado..."
+
+#: src/FLTK/fl_callbacks.cpp:3335 src/FLTK/fl_callbacks.cpp:3356
+#: src/FLTK/fl_callbacks.cpp:3467 src/FLTK/fl_callbacks.cpp:3557
+#: src/FLTK/fl_callbacks.cpp:4131 src/FLTK/fl_callbacks.cpp:4155
+#: src/FLTK/fl_callbacks.cpp:4279
+#, c-format
+msgid "ERROR: %s"
+msgstr "ERRO: %s"
+
+#: src/FLTK/fl_callbacks.cpp:3348
+msgid "Select certificate directory..."
+msgstr "Selecione a pasta do certificado..."
+
+#: src/FLTK/fl_callbacks.cpp:3459
+msgid "Record to..."
+msgstr "Gravar para..."
+
+#: src/FLTK/fl_callbacks.cpp:3484
+msgid "File splitting only works if recording is active."
+msgstr "Divisão de arquivos só funciona se a gravação estiver ativa."
+
+#: src/FLTK/fl_callbacks.cpp:3553
+msgid "Select Songfile"
+msgstr "Escolher arquivo de música"
+
+#: src/FLTK/fl_callbacks.cpp:3658
+msgid "Gain control is disabled. Enable in Settings->GUI"
+msgstr "O controle de ganho é desativado. Habilitar em Configs->GUI"
+
+#: src/FLTK/fl_callbacks.cpp:3719
+msgid "select background color"
+msgstr "selecione a cor de fundo"
+
+#: src/FLTK/fl_callbacks.cpp:3729
+msgid "select text color"
+msgstr "selecione a cor do texto"
+
+#: src/FLTK/fl_callbacks.cpp:3762 src/FLTK/fl_callbacks.cpp:3766
+#: src/FLTK/fl_callbacks.cpp:3775 src/FLTK/fl_callbacks.cpp:3779
+msgid "Value must be a number between -54 and 0"
+msgstr "Valor deve ser um número entre -54 e 0"
+
+#: src/FLTK/fl_callbacks.cpp:3789
+msgid "Please restart butt to apply new language."
+msgstr "Reinicie o butt para aplicar o novo idioma."
+
+#: src/FLTK/fl_callbacks.cpp:3889 src/FLTK/fl_callbacks.cpp:3894
+#: src/FLTK/fl_callbacks.cpp:3904 src/FLTK/fl_callbacks.cpp:3909
+msgid "Value must be a number between -90.0 and 0"
+msgstr "Valor deve ser um número entre -90.0 e 0"
+
+#: src/FLTK/fl_callbacks.cpp:4104
+msgid "Recording volume"
+msgstr "Volume de gravação"
+
+#: src/FLTK/fl_callbacks.cpp:4125
+msgid "Export to..."
+msgstr "Exportar para..."
+
+#: src/FLTK/fl_callbacks.cpp:4168
+#, c-format
+msgid "Could not import config %s"
+msgstr "Impossível importar a configuração %s"
+
+#: src/FLTK/fl_callbacks.cpp:4182
+#, c-format
+msgid "Config imported %s"
+msgstr "Configuração importada %s"
+
+#: src/FLTK/fl_callbacks.cpp:4256
+msgid ""
+"Could not get update information.\n"
+"Reason: Network error"
+msgstr ""
+"Impossível obter as informações de atualização.\n"
+"Motivo: Erro de rede"
+
+#: src/FLTK/fl_callbacks.cpp:4259
+msgid ""
+"Could not get update information.\n"
+"Reason: Unknown answer from server"
+msgstr ""
+"Impossível obter as informações de atualização.\n"
+"Motivo: Resposta desconhecida do servidor"
+
+#: src/FLTK/fl_callbacks.cpp:4262
+msgid "You have the latest version!"
+msgstr "Você possui a última versão!"
+
+#: src/FLTK/fl_callbacks.cpp:4265
+msgid ""
+"Could not get update information.\n"
+"Reason: Unknown"
+msgstr ""
+"Impossível obter as informações de atualização.\n"
+"Motivo: Desconhecido"
+
+#: src/FLTK/fl_callbacks.cpp:4273
+msgid "Select logfile..."
+msgstr "Escolher arquivo de log..."
+
+#: src/FLTK/fl_callbacks.cpp:4295
+msgid ""
+"butt is currently streaming.\n"
+"Do you really want to close butt now?"
+msgstr ""
+"o butt está transmitindo.\n"
+"Deseja realmente fechar o butt agora?"
+
+#: src/FLTK/fl_callbacks.cpp:4301
+msgid ""
+"butt is currently recording.\n"
+"Do you really want to close butt now?"
+msgstr ""
+"o butt está gravando.\n"
+"Deseja realmente fechar o butt agora?"
+
+#: src/FLTK/fl_callbacks.cpp:4376
+msgid "The URL must start with either http:// or https://"
+msgstr "A URL deve se iniciar em http:// ou https://"
+
+#: src/FLTK/fl_callbacks.cpp:4388
+msgid "Value must be a number between 1 and 1000"
+msgstr "Valor deve ser um número entre 1 e 1000"
+
+#: src/FLTK/fl_callbacks.cpp:5250 src/FLTK/fl_callbacks.cpp:5285
+#: src/FLTK/fl_callbacks.cpp:5320 src/FLTK/fl_callbacks.cpp:5355
+#: src/FLTK/fl_callbacks.cpp:5390 src/FLTK/fl_callbacks.cpp:5881
+#: src/FLTK/fl_callbacks.cpp:5916 src/FLTK/fl_callbacks.cpp:5951
+#: src/FLTK/fl_callbacks.cpp:5986 src/FLTK/fl_callbacks.cpp:6021
+msgid "The encoder could not be initialized with the provided parameters."
+msgstr "Não foi possível iniciar o encoder com os parâmetros fornecidos."
+
+#: src/FLTK/fl_callbacks.cpp:5268 src/FLTK/fl_callbacks.cpp:5899
+msgid "The value must be between 0.001 kHz and 50 kHz"
+msgstr "O valor deve estar entre 0.001 kHz e 50 kHz"
+
+#: src/FLTK/fl_callbacks.cpp:5303 src/FLTK/fl_callbacks.cpp:5338
+#: src/FLTK/fl_callbacks.cpp:5373 src/FLTK/fl_callbacks.cpp:5934
+#: src/FLTK/fl_callbacks.cpp:5969 src/FLTK/fl_callbacks.cpp:6004
+msgid "The value must be between 0.001 kHz and 16 kHz"
+msgstr "O valor deve estar entre 0.001 kHz e 16 kHz"
+
+#: src/FLTK/fl_callbacks.cpp:6350
+msgid "MIDI device could not be opened."
+msgstr "Dispositivo MIDI não pôde ser aberto."
+
+#: src/FLTK/fl_callbacks.cpp:6356
+#, c-format
+msgid ""
+"MIDI device:\n"
+"%s\n"
+msgstr ""
+"Dispositivo MIDI:\n"
+"%s\n"
+
+#: src/FLTK/fl_callbacks.cpp:6361
+msgid "MIDI device could not be started."
+msgstr "Dispositivo MIDI não pôde ser iniciado."
+
+#: src/FLTK/fl_callbacks.cpp:6366
+msgid "MIDI support disabled\n"
+msgstr "Suporte MIDI desabilitado\n"
+
+#: src/FLTK/fl_callbacks.cpp:6428
+msgid "The CC value must be between 0 and 127"
+msgstr "O valor CC deve estar entre 0 e 127"
+
+#: src/FLTK/fl_callbacks.cpp:6451
+msgid "Waiting..."
+msgstr "Aguardando..."
+
+#: src/FLTK/fl_funcs.cpp:193
+msgid "Disabled"
+msgstr "Desabilitado"
+
+#: src/FLTK/fl_funcs.cpp:355
+#, c-format
+msgid "%d seconds"
+msgstr "%d segundos"
+
+#: src/FLTK/fl_funcs.cpp:406
+msgid "Not supported on Windows"
+msgstr "Não suportado no Windows"
+
+#: src/FLTK/fl_funcs.cpp:558
+msgid "Not support on Wayland"
+msgstr "Não suportado no Wayland"
+
+#: src/FLTK/fl_funcs.cpp:633
+msgid "Only available in FLTK 1.4.x"
+msgstr ""
+
+#: src/FLTK/fl_funcs.cpp:872
+msgid "Start/Stop broadcasting"
+msgstr "Iniciar/Parar transmissão"
+
+#: src/FLTK/fl_funcs.cpp:873
+msgid "Start/Stop recording"
+msgstr "Iniciar/Parar gravação"
+
+#: src/FLTK/fl_funcs.cpp:875
+msgid "Streaming Gain"
+msgstr "Ganho da Transmissão"
+
+#: src/FLTK/fl_funcs.cpp:876
+msgid "Recording Gain"
+msgstr "Ganho da Gravação"
+
+#: src/FLTK/fl_funcs.cpp:877
+msgid "Primary Device Gain"
+msgstr "Dispositivo Primário"
+
+#: src/FLTK/fl_funcs.cpp:878
+msgid "Secondary Device Gain"
+msgstr "Dispositivo Secundário"
+
+#: src/FLTK/fl_funcs.cpp:879
+msgid "Cross fader"
+msgstr "Cross fader"
+
+#: src/FLTK/fl_funcs.cpp:880
+msgid "Mute/Unmute Primary Device"
+msgstr "Ativar/Desativar mudo no Dispositivo Primário"
+
+#: src/FLTK/fl_funcs.cpp:881
+msgid "Mute/Unmute Secondary Device"
+msgstr "Ativar/Desativar mudo no Dispositivo Secundário"
+
+#: src/FLTK/fl_funcs.cpp:882
+msgid "Start broadcasting"
+msgstr "Iniciar transmissão"
+
+#: src/FLTK/fl_funcs.cpp:883
+msgid "Stop broadcasting"
+msgstr "Parar transmissão"
+
+#: src/FLTK/fl_funcs.cpp:884
+msgid "Start recording"
+msgstr "Iniciar gravação"
+
+#: src/FLTK/fl_funcs.cpp:885
+msgid "Stop recording"
+msgstr "Parar gravação"
+
+#: src/FLTK/fl_funcs.cpp:934
+msgid "dev. not supported"
+msgstr "disp. não suportado"
+
+#: src/FLTK/fl_funcs.cpp:1151
+#, c-format
+msgid ""
+"Could not create recording folder:\n"
+"%s\n"
+"Please make sure the folder contains only valid format specifiers."
+msgstr ""
+"Impossível criar pasta de gravação\n"
+"%s\n"
+"Certifique-se de que a pasta tenha apenas especificadores de formato válidos."
+
+#: src/FLTK/fl_funcs.cpp:1166
+#, c-format
+msgid "Could not create recording folder %s\n"
+msgstr "Não foi possível escrever no arquivo: %s\n"
+
+#: src/FLTK/fl_funcs.cpp:1175
+#, c-format
+msgid ""
+"Could not create recording file:\n"
+"%s\n"
+"Please make sure the filename contains only valid format specifiers."
+msgstr ""
+"Impossível criar pasta de gravação:\n"
+"%s\n"
+"Certifique-se de que o nome do arquivo tenha apenas especificadores de "
+"formato válidos."
+
+#: src/FLTK/fl_funcs.cpp:1221
+msgid "Could not find a valid filename"
+msgstr "Impossível encontrar um nome de arquivo válido"
+
+#: src/FLTK/fl_funcs.cpp:1526
+msgid "TRUST"
+msgstr "CONFIANÇA"
+
+#: src/icecast.cpp:90
+msgid ""
+"\n"
+"connect: Could not create network socket"
+msgstr ""
+"\n"
+"conectar: Impossível criar o socket de rede"
+
+#: src/icecast.cpp:102
+msgid ""
+"\n"
+"connect: Error resolving server address"
+msgstr ""
+"\n"
+"conectar: Erro ao resolver o endereço do servidor"
+
+#: src/icecast.cpp:142
+msgid ""
+"\n"
+"connect: SSL connection timed out. Trying again..."
+msgstr ""
+"\n"
+"conectar: conexão SSL demorou a responder. Tentando novamente..."
+
+#: src/icecast.cpp:149
+#, c-format
+msgid ""
+"SSL/TLS certificate verification failed\n"
+"Reason: %s\n"
+"\n"
+"Do you still want to trust this certificate?\n"
+"Trusting will be permanent and can be revoked\n"
+"in the server settings."
+msgstr ""
+"Verificação do certificado SSL/TLS falhou\n"
+"Motivo: %s\n"
+"\n"
+"Deseja confiar neste certificado?\n"
+"Confiar será permanente e poderá ser revogado\n"
+"nas configurações do servidor."
+
+#: src/icecast.cpp:164
+#, c-format
+msgid ""
+"\n"
+"connect: SSL connection failed\n"
+"Reason: %s"
+msgstr ""
+"\n"
+"conectar: conexão SSL falhou\n"
+"Motivo: %s"
+
+#: src/icecast.cpp:320
+msgid ""
+"\n"
+"connect: connection timed out. Trying again..."
+msgstr ""
+"\n"
+"conctar: tempo de conexão esgotado. Tentando novamente..."
+
+#: src/icecast.cpp:373
+msgid ""
+"\n"
+"connect: server answered with 400!\n"
+msgstr ""
+"\n"
+"conectar: servidor respondeu com 400!\n"
+
+#: src/icecast.cpp:379
+msgid ""
+"\n"
+"connect: invalid user/password!\n"
+msgstr ""
+"\n"
+"conectar: usuário/senha inválidos!\n"
+
+#: src/icecast.cpp:402
+msgid ""
+"\n"
+"connect: server answered with 404!\n"
+msgstr ""
+"\n"
+"conectar: servidor respondeu com 404!\n"
+
+#: src/icecast.cpp:409
+#, c-format
+msgid ""
+"\n"
+"connect: server answered with %d!\n"
+msgstr ""
+"\n"
+"conectar: servidor respondeu com %d!\n"
+
+#: src/icecast.cpp:434
+msgid ""
+"\n"
+"ERROR: Opus is not supported by your\n"
+"Icecast server (>=1.4.0 required)!\n"
+msgstr ""
+"\n"
+"ERRO: Opus não é suportado por seu\n"
+"servidor Icecast (>=1.4.0 requerida)!\n"
+
+#: src/icecast.cpp:507
+msgid ""
+"\n"
+"update_song: could not create network socket"
+msgstr ""
+"\n"
+"atualizar_música: impossível criar o socket do servidor"
+
+#: src/icecast.cpp:511
+msgid ""
+"\n"
+"update_song: error resolving server address"
+msgstr ""
+"\n"
+"atualizar_música: erro ao resolver o endereço do servidor"
+
+#: src/lame_encode.cpp:75
+#, c-format
+msgid "unable to init lame params %d"
+msgstr "impossível iniciar os parâmetros lame %d"
+
+#: src/port_audio.cpp:141
+#, c-format
+msgid ""
+"PortAudio init failed:\n"
+"%s\n"
+msgstr ""
+"Inicialização do PortAudio falhou:\n"
+"%s\n"
+
+#: src/port_audio.cpp:190
+msgid "ERROR: no sound device with input channels found"
+msgstr "ERRO: Nenhum dispositivo de som com canais de entrada encontrado"
+
+#: src/port_audio.cpp:208 src/port_audio.cpp:299 src/port_audio.cpp:1384
+#: src/port_midi.cpp:177
+#, c-format
+msgid "Error getting device Info (%d)"
+msgstr "Erro obtendo as informações do dispositivo (%d)"
+
+#: src/port_audio.cpp:251
+#, c-format
+msgid ""
+"Samplerate not supported: %dHz\n"
+"Using default samplerate: %dHz"
+msgstr ""
+"Taxa de sample não suportada: %dHz\n"
+"Usando a taxa padrão: %dHz"
+
+#: src/port_audio.cpp:268 src/port_audio.cpp:370
+#, c-format
+msgid "PA: Format not supported: %s\n"
+msgstr "PA: Formato não suportado: %s\n"
+
+#: src/port_audio.cpp:278
+#, c-format
+msgid "error opening sound device: %s"
+msgstr "erro ao abrir dispositivo de som: %s"
+
+#: src/port_audio.cpp:336
+msgid "The selected secondary audio device can not be used"
+msgstr "O dispositivo de áudio secundário não pode ser usado"
+
+#: src/port_audio.cpp:353 src/port_audio.cpp:1505 src/port_audio.cpp:1522
+msgid "ERROR: Could not initialize samplerate converter"
+msgstr "ERRO: Impossível inicializar o conversor de taxa de sample"
+
+#: src/port_audio.cpp:364
+#, c-format
+msgid "Samplerate of secondary device is resampled from %dHz to %dHz\n"
+msgstr ""
+"Taxa de sample do dispositivo secundário é alterada de %dHz para %dHz\n"
+
+#: src/port_audio.cpp:391
+#, c-format
+msgid "error opening secondary sound device: %s"
+msgstr "erro ao abrir dispositivo de som secundário: %s"
+
+#: src/port_audio.cpp:925
+msgid "disconnected\n"
+msgstr "desconectado\n"
+
+#: src/port_audio.cpp:953
+msgid "recording stopped"
+msgstr "gravação parada"
+
+#: src/port_midi.cpp:152 src/port_midi.cpp:211 src/port_midi.cpp:233
+#: src/port_midi.cpp:255 src/port_midi.cpp:282 src/port_midi.cpp:301
+#: src/port_midi.cpp:316 src/port_midi.cpp:341 src/port_midi.cpp:352
+msgid "Error: PortMidi was not initialized."
+msgstr "Erro: PortMidi não foi inicializado."
+
+#: src/port_midi.cpp:262
+#, c-format
+msgid ""
+"Error: MIDI device %s could not be opened because no MIDI devices were found."
+msgstr ""
+"Erro: O dispositivo MIDI %s não pôde ser aberto porque não foi encontrado "
+"nenhum dispositivo MIDI."
+
+#: src/port_midi.cpp:269
+#, c-format
+msgid "Error: MIDI device %s could not be found."
+msgstr "Erro: O dispositivo MIDI %s não foi encontrado."
+
+#: src/port_midi.cpp:286
+msgid "Error: MIDI thread already active."
+msgstr "Erro: Thread MIDI já está ativa."
+
+#: src/port_midi.cpp:291
+msgid "Error: Could not start MIDI thread."
+msgstr "Erro: Impossível iniciar a thread MIDI."
+
+#: src/shoutcast.cpp:80
+msgid ""
+"\n"
+"Connect: Could not create network socket"
+msgstr ""
+"\n"
+"Conectar: Impossível criar o socket de rede"
+
+#: src/shoutcast.cpp:92
+msgid ""
+"\n"
+"Connect: Error resolving server address"
+msgstr ""
+"\n"
+"Conectar: Erro ao resolver o endereço do servidor"
+
+#: src/shoutcast.cpp:172
+msgid ""
+"\n"
+"connect: connection timed out. Trying again...\n"
+msgstr ""
+"\n"
+"conectar: tempo de conexão esgotado. Tentando novamente...\n"
+
+#: src/shoutcast.cpp:190
+msgid ""
+"\n"
+"Connecting impossible.\n"
+"Please turn on Live Anytime or schedule an event in the Radio.co dashboard.\n"
+msgstr ""
+
+#: src/shoutcast.cpp:193
+msgid ""
+"\n"
+"Connect: Invalid password!\n"
+msgstr ""
+"\n"
+"Conectar: Senha inválida!\n"
+
+#: src/shoutcast.cpp:243
+msgid ""
+"\n"
+"Update song: Could not create network socket"
+msgstr ""
+"\n"
+"Atualizar música: Impossível criar o socket de rede"
+
+#: src/shoutcast.cpp:247
+msgid ""
+"\n"
+"Update song: Error resolving server address"
+msgstr ""
+"\n"
+"Atualizar música: Erro resolvendo o endereço do servidor"
+
+#: src/tls.cpp:159
+msgid "check_host: could not read host name from cert"
+msgstr "check_host: impossível ler o nome do host do certificado"
+
+#: src/tls.cpp:194
+msgid "check_cert: No peer certificate available"
+msgstr "checar_cert: Nenhum certificado de par disponível"
+
+#: src/tls.cpp:207
+msgid "check_cert: X509_check_host failed"
+msgstr "check_cert: X509_check_host falhou"
+
+#: src/tls.cpp:213
+msgid "check_cert: check_host failed"
+msgstr "check_cert: check_host falhou"
+
+#: src/tls.cpp:229
+msgid "calc_cert_hash: No peer certificate available"
+msgstr "calc_cert_hash: Nenhum certificado de par disponível"
+
+#: src/tls.cpp:236
+msgid "calc_cert_hash: Hash calculation failed"
+msgstr "calc_cert_hash: Cálculo do hash falhou"
+
+#: src/tls.cpp:305
+msgid "tls_setup: Could not set cipher list"
+msgstr "tls_setup: Impossível setar a lista cifrada"
+
+#: src/tls.cpp:318
+msgid "tls_setup: SSL_new failed"
+msgstr "tls_setup: SSL_new falhou"
+
+#: src/tls.cpp:324
+msgid "tls_setup: Could not bind socket to SSL"
+msgstr "tls_setup: Impossível associar o socket ao SSL"
+
+#: src/tls.cpp:338
+msgid "tls_setup: SSL_connect read timeout"
+msgstr "tls_setup: leitura do SSL_connect esgotada"
+
+#: src/tls.cpp:344
+msgid "tls_setup: SSL_connect write timeout"
+msgstr "tls_setup: escrita do SSL_connect esgotada"
+
+#: src/tls.cpp:361
+msgid "tls_setup: Cert hash could not be calculated"
+msgstr "tls_setup: Hash do certificado não pôde ser calculado"
+
+#: src/tls.cpp:385
+msgid "tls_send: read timeout"
+msgstr "tls_send: leitura esgotada"
+
+#: src/tls.cpp:392
+msgid "tls_send: write timeout"
+msgstr "tls_send: escrita esgotada"
+
+#: src/tls.cpp:418
+msgid "tls_recv: read timeout"
+msgstr "tls_recv: leitura esgotada"
+
+#: src/tls.cpp:425
+msgid "tls_recv: write timeout"
+msgstr "tls_recv: escrita esgotada"
+
+#~ msgid ""
+#~ "The number of characters of all your icy names exeeds 1000\n"
+#~ "Please reduce the count of characters of each icy name"
+#~ msgstr ""
+#~ "O número de caracteres dos seus nomes icy excede 1000\n"
+#~ "Reduza a quantidade de caracteres de cada nome icy"
+
+#~ msgid "Listeners: 99999"
+#~ msgstr "Ouvintes: 99999"
+
+#~ msgid "Resample output"
+#~ msgstr "Qualidade de Resample"
+
+#~ msgid "Resample output to selected sample rate"
+#~ msgstr "Selecione a taxa de sample de entrada"
+
+#, c-format
+#~ msgid ""
+#~ "error while parsing config. Missing WebRTC WHIP URL entry for server "
+#~ "\"%s\".\n"
+#~ "butt will start with default settings"
+#~ msgstr ""
+#~ "erro ao analisar o config. Falta a entrada WebRTC URL para o servidor "
+#~ "\"%s\".\n"
+#~ "O butt irá iniciar com as configurações padrão"
+
+#, fuzzy, c-format
+#~ msgid ""
+#~ "error while parsing config. Missing WebRTC ICE server entry for server "
+#~ "\"%s\".\n"
+#~ "butt will start with default settings"
+#~ msgstr ""
+#~ "erro ao analisar o config. Falta a entrada da porta do servidor \"%s\".\n"
+#~ "O butt irá iniciar com as configurações padrão"
+
+#, fuzzy
+#~ msgid "No ICE server specified"
+#~ msgstr "Nenhum nome definido"
+
+#~ msgid "Text color"
+#~ msgstr "Cor do texto"
+
+#~ msgid "Preset "
+#~ msgstr "Predefinição "
+
+#~ msgid "Volume of Primary Device"
+#~ msgstr "Volume do Dispositivo Primário"
+
+#~ msgid "Volume of Secondary Device"
+#~ msgstr "Volume do Dispositivo Secundário"
+
+#~ msgid ""
+#~ "error while parsing config. Illegal value (-1) for num_of_srv.\n"
+#~ "butt will start with default settings"
+#~ msgstr ""
+#~ "erro ao analisar o config. Valor incorreto (-1) para num_of_srv\n"
+#~ "O butt irá iniciar com as configurações padrão"
+
+#~ msgid ""
+#~ "error while parsing config. Illegal value (-1) for num_of_icy.\n"
+#~ "butt will start with default settings"
+#~ msgstr ""
+#~ "erro ao analisar o config. Valor ilegal (-1) para o num_of_icy.\n"
+#~ "O butt irá iniciar com as configurações padrão"
+
+#~ msgid "Dash address has been copied to clipboard."
+#~ msgstr "O endereço do Dash foi copiado para o clipboard."
+
+#~ msgid "Dash"
+#~ msgstr "Dash"
+
+#~ msgid "recording to:"
+#~ msgstr "gravando em:"
+
+#~ msgid "Convert Mono to Stereo"
+#~ msgstr "Converter Mono para Estéreo"
+
+#~ msgid "Copies a mono channel to both stereo channels"
+#~ msgstr "Copia um canal mono para ambos os canais estéreo"
