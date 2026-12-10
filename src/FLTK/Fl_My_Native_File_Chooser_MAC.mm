@@ -19,6 +19,10 @@
 
 #ifdef __APPLE__
 
+// GIIJ: 2026-12-10 - eigen klassenamen: met een gedeelde FLTK-bibliotheek (Mac-app) bestaan
+// FLopenDelegate en FLsaveDelegate anders twee keer, wat tot vreemde crashes kan leiden.
+#define FLopenDelegate FLMyOpenDelegate
+#define FLsaveDelegate FLMySaveDelegate
 #include "Fl_My_Native_File_Chooser_common.cxx"		// strnew/strfree/strapp/chrcat
 #include <libgen.h>		// dirname(3)
 #include <sys/types.h>		// stat(2)

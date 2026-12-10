@@ -1,7 +1,8 @@
 // GIIJ: nieuw bestand (Geloof in IJsselstein) - zie CHANGES-GIIJ.md
 //
-// Het venster Preekgegevens (FLTK). Het venster bevat alleen de weergave; de logica
-// staat in preek.cpp, dat via deze functies met het venster praat.
+// Het paneel Preekgegevens (FLTK), ingebouwd in het hoofdvenster van BUTT.
+// Het paneel bevat alleen de weergave; de logica staat in preek.cpp, dat via deze
+// functies met het paneel praat.
 
 #ifndef PREEK_WINDOW_H
 #define PREEK_WINDOW_H
@@ -10,23 +11,22 @@
 #include <string>
 #include <vector>
 
-class Fl_Window;
+class Fl_Group;
 
 namespace preek {
 
 struct WindowActions {
     std::function<void()> fetch_agenda; // knop Ophalen uit agenda
     std::function<void()> send;         // knop Versturen
-    std::function<void()> closed;       // venster gesloten met de kruisknop
 };
 
-// Bouwt het venster (verborgen). Moet op de GUI-thread.
-void window_create(const WindowActions &actions);
+// Breedte en hoogte van het paneel in pixels.
+int panel_width();
+int panel_height();
 
-// Toont het venster naast het hoofdvenster (of op de vorige plek).
-void window_show(Fl_Window *main_window);
-void window_hide();
-bool window_visible();
+// Bouwt het paneel op (x, y) in de groep of het venster dat nu open staat
+// (tussen begin() en end()). Moet op de GUI-thread.
+Fl_Group *panel_create(int x, int y, const WindowActions &actions);
 
 // Velden lezen en zetten. Datum is dd-mm-jjjj zoals de vrijwilliger het ziet.
 void window_set_fields(const std::string &datum_nl, const std::string &serie,
@@ -46,9 +46,6 @@ void window_set_live(bool live);
 
 // Knoppen aan- of uitzetten (tijdens het ophalen uit de agenda).
 void window_set_busy(bool busy);
-
-// Voor voorbeelden en controles van de vormgeving (zie tests/preview_window.cpp).
-Fl_Window *window_widget();
 
 } // namespace preek
 

@@ -763,7 +763,7 @@ int main(int argc, char *argv[])
     fl_g->window_main->xclass("butt_FLTK");
 
     DEBUG_LOG("Showing GUI");
-    preek::attach_main_window(fl_g->window_main); // GIIJ: 2026-12-10 - knop Preek onder het hoofdvenster
+    preek::attach_main_window(fl_g->window_main); // GIIJ: 2026-12-10 - paneel Preekgegevens in het hoofdvenster
     fl_g->window_main->show();
     preek::init(cfg_path, fl_g->window_main);     // GIIJ: 2026-12-10 - Preekgegevens starten
     fl_font(fl_font(), 10);

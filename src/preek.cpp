@@ -1,12 +1,13 @@
 // GIIJ: nieuw bestand (Geloof in IJsselstein) - zie CHANGES-GIIJ.md
 //
-// Koppelt het venster Preekgegevens aan BUTT: instellingen, agenda, lijsten, de
+// Koppelt het paneel Preekgegevens (in het hoofdvenster) aan BUTT: instellingen, agenda, lijsten, de
 // wachtrij voor de songtitel en de haken in update_song() en het verbinden.
 
 #include "preek.h"
 
 #include "butt.h"
 #include "FLTK/fl_callbacks.h"
+#include "FLTK/flgui.h"
 #include "preek_core.h"
 #include "preek_net.h"
 #include "preek_store.h"
@@ -14,7 +15,7 @@
 
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
-#include <FL/Fl_Button.H>
+#include <FL/Fl_Text_Display.H>
 #include <FL/Fl_Window.H>
 
 #include <cstdio>
@@ -38,7 +39,7 @@ struct Module {
     std::string ini_path;
     std::string lists_path;
     Fl_Window *main_window = nullptr;
-    Fl_Box *main_label = nullptr;
+    bool panel_ready = false;
     bool busy = false;          // agenda wordt opgehaald
     bool user_touched = false;  // de vrijwilliger heeft zelf iets ingevuld
     std::time_t last_attempt = 0;
@@ -66,25 +67,6 @@ void set_status(const std::string &text)
 {
     m.status = text;
     window_set_status(text);
-}
-
-std::string main_label_text()
-{
-    if (!m.queue.has_title()) {
-        return "Nog geen preekgegevens";
-    }
-    if (m.queue.pending()) {
-        return "Wordt verstuurd: " + m.queue.title();
-    }
-    return "Nu verstuurd: " + m.queue.title();
-}
-
-void refresh_main_label()
-{
-    if (m.main_label != nullptr) {
-        m.main_label->copy_label(main_label_text().c_str());
-        m.main_label->redraw();
-    }
 }
 
 // Alleen de sprekers/series die de website gaf (of de cache) worden getoond.
@@ -190,7 +172,6 @@ void on_agenda_reply(const Reply &r, bool automatic)
         std::string error;
         if (title_from_fields(line, iso, error)) {
             m.queue.set_title(line);
-            refresh_main_label();
             set_status(connected ? "Wordt verstuurd…" : "Wordt verstuurd zodra BUTT live is");
             trigger_send();
             return;
@@ -277,7 +258,6 @@ void on_send()
     m.saved.titel = trim(titel);
     m.saved.spreker = clean_field(spreker);
     persist_saved();
-    refresh_main_label();
 
     if (connected) {
         set_status("Versturen…");
@@ -324,10 +304,9 @@ void init(const char *cfg_path, Fl_Window *main_window)
     load_ini(m.ini_path, m.settings, m.saved);
     load_lists(m.lists_path, m.lists);
 
-    WindowActions actions;
-    actions.fetch_agenda = on_window_action_fetch;
-    actions.send = on_send;
-    window_create(actions);
+    if (!m.panel_ready) {
+        return; // attach_main_window() is niet aangeroepen
+    }
     apply_lists();
 
     std::string t = today();
@@ -353,35 +332,37 @@ void init(const char *cfg_path, Fl_Window *main_window)
 
     fetch_lists();
 
-    if (m.settings.auto_open) {
-        window_show(main_window);
-    }
     Fl::add_timeout(TICK_SECONDS, tick);
-    refresh_main_label();
 }
 
 void attach_main_window(Fl_Window *main_window)
 {
-    if (main_window == nullptr) {
+    if (main_window == nullptr || fl_g == nullptr || fl_g->info_output == nullptr || m.panel_ready) {
         return;
     }
-    // Onderaan het hoofdvenster een strook met de knop Preek en de huidige titel.
-    const int strip = 48;
-    int old_h = main_window->h();
+    // Het paneel komt tussen de knoppen van BUTT en het logvenster. Het logvenster
+    // schuift omlaag; de rest van BUTT blijft op zijn plek.
+    Fl_Text_Display *log = fl_g->info_output;
+    const int y0 = log->y();
+    const int ph = panel_height();
+
+    Fl_Widget *resizable = main_window->resizable();
+    main_window->resizable(nullptr); // venster groter maken zonder dat het log meegroeit
+    main_window->size(main_window->w(), main_window->h() + ph);
+    log->position(log->x(), y0 + ph);
+
+    WindowActions actions;
+    actions.fetch_agenda = on_window_action_fetch;
+    actions.send = on_send;
     main_window->begin();
-    main_window->size(main_window->w(), old_h + strip);
-
-    Fl_Button *open = new Fl_Button(8, old_h + 8, 96, 32, "Preek");
-    open->callback([](Fl_Widget *, void *) {
-        window_show(m.main_window);
-    });
-
-    m.main_label = new Fl_Box(112, old_h + 8, main_window->w() - 120, 32, "");
-    m.main_label->box(FL_NO_BOX);
-    m.main_label->labelsize(16);
-    m.main_label->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_CLIP);
+    panel_create((main_window->w() - panel_width()) / 2, y0, actions);
     main_window->end();
-    refresh_main_label();
+
+    main_window->resizable(resizable);
+    main_window->init_sizes();
+    // Zelfde minimum als BUTT (276 = log + 64), nu met het paneel erbij
+    main_window->size_range(main_window->w(), log->y() + 64, main_window->w(), 0);
+    m.panel_ready = true;
 }
 
 bool song_override(char *buf, size_t len)
@@ -403,7 +384,6 @@ void song_result(int ret)
         m.queue.mark_failed();
         set_status("Versturen mislukt, probeert het opnieuw");
     }
-    refresh_main_label();
 }
 
 void on_connected()
@@ -412,7 +392,6 @@ void on_connected()
     if (m.queue.pending()) {
         set_status("Wordt verstuurd…");
         m.last_attempt = 0;
-        refresh_main_label();
         trigger_send();
     }
 }

@@ -1,4 +1,4 @@
-// GIIJ: voorbeeldprogramma voor het venster Preekgegevens (alleen voor ontwikkeling).
+// GIIJ: voorbeeldprogramma voor het paneel Preekgegevens (alleen voor ontwikkeling).
 // Toont het venster met voorbeeldgegevens zonder BUTT. Met de omgevingsvariabele
 // PREEK_SNAPSHOT=<pad.ppm> wordt het venster eenmalig naar een PPM-bestand getekend.
 // Bouwen en starten: zie scripts/preview-window.sh
@@ -9,7 +9,7 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Image_Surface.H>
 #include <FL/Fl_RGB_Image.H>
-#include <FL/Fl_Window.H>
+#include <FL/Fl_Double_Window.H>
 
 #include <cstdio>
 #include <cstdlib>
@@ -46,17 +46,19 @@ int main()
     preek::WindowActions actions;
     actions.fetch_agenda = [] {};
     actions.send = [] {};
-    preek::window_create(actions);
+    Fl_Double_Window *win = new Fl_Double_Window(preek::panel_width(), preek::panel_height(), "Preekgegevens");
+    preek::panel_create(0, 0, actions);
+    win->end();
     preek::window_set_lists({"Advent", "Vastentijd", "Kerst"},
                             {"Ewoud Holsappel", "Desiree Onvlee"});
     preek::window_set_fields("13-12-2026", "Advent", "Ik ben bij je!", "Ewoud Holsappel");
     preek::window_set_status("Verstuurd om 10:02");
     preek::window_set_live(true);
-    preek::window_show(nullptr);
+    win->show();
 
     if (const char *out = std::getenv("PREEK_SNAPSHOT")) {
         Fl::wait(0.3);
-        snapshot(preek::window_widget(), out);
+        snapshot(win, out);
         return 0;
     }
     return Fl::run();

@@ -1080,7 +1080,8 @@ void button_info_cb()
     if (!fl_g->info_visible) {
         // Show info output...
 
-        fl_g->window_main->size_range(fl_g->window_main->w(), 276, fl_g->window_main->w(), 0);
+        // GIIJ: 2026-12-10 - minimum volgt het logvenster (dat lager staat door het paneel Preekgegevens)
+        fl_g->window_main->size_range(fl_g->window_main->w(), fl_g->info_output->y() + 64, fl_g->window_main->w(), 0);
 
         if (cfg.gui.window_height > fl_g->info_output->y() + 10) {
             fl_g->window_main->resize(fl_g->window_main->x(), fl_g->window_main->y(), fl_g->window_main->w(), cfg.gui.window_height);
@@ -1348,7 +1349,16 @@ void update_song(void *user_data)
         xc_update_song = &sc_update_song;
     }
 
+    // GIIJ: 2026-12-10 - de preek-titel is altijd UTF-8. Zonder ingestelde tekenset neemt Icecast
+    // Latin-1 aan en wordt "Desirée" dan "DesirÃ©e". Alleen voor de preek-titel en alleen als
+    // er in de instellingen geen tekenset staat.
+    static char preek_charset[] = "UTF-8";
+    char *saved_charset = cfg.main.ic_charset;
+    if (preek_song && saved_charset == NULL) {
+        cfg.main.ic_charset = preek_charset;
+    }
     int update_ret = xc_update_song(song_buf); // GIIJ: 2026-12-10 - resultaat voor de preek-wachtrij
+    cfg.main.ic_charset = saved_charset;
     if (preek_song) {
         preek::song_result(update_ret);
     }

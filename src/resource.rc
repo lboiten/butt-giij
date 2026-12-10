@@ -1,6 +1,7 @@
 #include "winuser.h"
 #define IDI_ICON 101 
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "butt.manifest"
-IDI_ICON ICON DISCARDABLE "../icons/butt.ico"
+// GIIJ: 2026-12-10 - eigen icoon voor de versie van Geloof in IJsselstein
+IDI_ICON ICON DISCARDABLE "../icons/giij/giij.ico"
 
 

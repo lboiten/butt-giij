@@ -50,3 +50,12 @@ Niets anders is veranderd. De audiothread, het verbinden en herverbinden, de opd
 ## Testen
 
 Zie README-GIIJ.md en de sectie "Testresultaten" in de oplevering. Wat wel en niet is getest staat daar.
+
+## 2026-12-10: één venster, Mac-versie, eigen icoon
+
+- Preekgegevens is nu een paneel in het hoofdvenster, tussen de knoppen en het log, in plaats van een apart venster. De knop **Preek** onderaan vervalt. `src/FLTK/fl_callbacks.cpp` en `src/FLTK/fl_funcs.cpp`: de minimale vensterhoogte en het terugzetten van de opgeslagen hoogte rekenen nu vanaf de plek van het log (die lager ligt).
+- De preek-titel gaat naar Icecast met `charset=UTF-8` als er in de instellingen geen tekenset staat. Zonder dat werd "Desirée" "DesirÃ©e". Alleen voor de preek-titel; andere titels gaan zoals in BUTT.
+- Mac-versie: `scripts/build-mac.sh` maakt een app met alle bibliotheken erin. `macos/sb/*.h` vervangen de ScriptingBridge-headers die normaal met Xcode gemaakt worden. `src/FLTK/Fl_My_Native_File_Chooser_MAC.mm`: eigen klassenamen, zodat ze niet botsen met de gedeelde FLTK-bibliotheek.
+- Lettertypen: Archivo Regular (statisch) in plaats van het variabele lettertype; op de Mac geladen via CoreText. Tekstgrootte 21 pixels op Windows, 16 punten op de Mac (even groot).
+- Eigen icoon (`icons/giij/`, getekend met `make_icon.py`): oranje microfoon met een kruis als standaard en witte golven op een donker vlak. Voor `butt.exe` (via `src/resource.rc`) en de Mac-app.
+- Windows-build: FLTK 1.3.9 en PortMidi worden uit de bron gebouwd (`scripts/install-deps-windows.sh`); ze staan niet meer in MSYS2.

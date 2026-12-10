@@ -1351,7 +1351,8 @@ void init_main_gui_and_audio(void)
             fl_g->window_main->position(cfg.gui.x_pos, cfg.gui.y_pos);
         }
 
-        if (cfg.gui.window_height > 213) {
+        // GIIJ: 2026-12-10 - oude hoogte (zonder paneel Preekgegevens) niet terugzetten als het log dan verdwijnt
+        if (cfg.gui.window_height > fl_g->info_output->y() + 64) {
             fl_g->window_main->resize(fl_g->window_main->x(), fl_g->window_main->y(), fl_g->window_main->w(), cfg.gui.window_height);
         }
 

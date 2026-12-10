@@ -1,8 +1,10 @@
 // GIIJ: nieuw bestand (Geloof in IJsselstein) - zie CHANGES-GIIJ.md
 //
-// Venster Preekgegevens. Huisstijl van geloofinijsselstein.nl en de luisterpagina:
+// Paneel Preekgegevens, ingebouwd in het hoofdvenster van BUTT (2026-12-10: was eerst
+// een apart venster). Huisstijl van geloofinijsselstein.nl en de luisterpagina:
 // kopbalk #212121, oranje pil voor Versturen, velden met ronde hoeken van 4 pixels,
-// geen schaduwen of verlopen. Alle tekst minimaal 21 pixels (~16 pt bij 96 dpi).
+// geen schaduwen of verlopen. Tekst minimaal ~16 pt: 21 pixels op Windows (96 dpi);
+// op de Mac rekent FLTK in punten, daar is 16 even groot.
 
 #include "preek_window.h"
 
@@ -10,7 +12,7 @@
 
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
-#include <FL/Fl_Double_Window.H>
+#include <FL/Fl_Group.H>
 #include <FL/Fl_Input.H>
 #include <FL/Fl_Menu_Button.H>
 #include <FL/Fl_Pixmap.H>
@@ -20,6 +22,10 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#elif defined(__APPLE__)
+#include <CoreText/CoreText.h>
+#include <limits.h>
+#include <mach-o/dyld.h>
 #endif
 
 #include "preek_logo.xpm"
@@ -44,18 +50,31 @@ const Fl_Color C_LIVE_OFF = fl_rgb_color(0x9E, 0x9E, 0x9E);
 // Lettertypen (eigen indexen boven FL_FREE_FONT)
 const Fl_Font F_TEXT = FL_FREE_FONT + 20;
 const Fl_Font F_HEAD = FL_FREE_FONT + 21;
+#ifdef __APPLE__
+const int SIZE_TEXT = 16;
+const int SIZE_HEAD = 22;
+#else
 const int SIZE_TEXT = 21;
-const int SIZE_HEAD = 30;
+const int SIZE_HEAD = 26;
+#endif
 
-const int W = 760;
-const int H = 472;
-const int HEADER_H = 84;
+// Even breed als het hoofdvenster van BUTT (430).
+const int W = 430;
+const int HEADER_H = 50;
+const int LOGO = 36;
+const int PAD = 10;
+const int LABEL_W = 84;
+const int FH = 34;      // hoogte van een veld
+const int ROW = FH + 8; // afstand tussen twee rijen
+const int BTN_H = 38;
+const int STATUS_H = 26;
+const int H = HEADER_H + PAD + 4 * ROW + BTN_H + 4 + STATUS_H + PAD;
 const int RADIUS = 4;
 
-// Het venster is één keer gebouwd; de widgets blijven leven tot BUTT stopt.
+// Het paneel is één keer gebouwd; de widgets blijven leven tot BUTT stopt.
 struct State {
     WindowActions actions;
-    Fl_Double_Window *win = nullptr;
+    Fl_Group *win = nullptr;
     class RoundInput *datum = nullptr;
     class PillButton *agenda = nullptr;
     class ChoiceInput *serie = nullptr;
@@ -64,7 +83,6 @@ struct State {
     class PillButton *versturen = nullptr;
     Fl_Box *status = nullptr;
     class LiveBox *live = nullptr;
-    bool positioned = false;
     bool fonts_ready = false;
 };
 
@@ -223,7 +241,7 @@ class ChoiceInput : public Fl_Group {
 public:
     ChoiceInput(int x, int y, int w, int h) : Fl_Group(x, y, w, h)
     {
-        const int btn_w = 78;
+        const int btn_w = 40;
         input_ = new RoundInput(x, y, w - btn_w - 6, h);
         menu_ = new Fl_Menu_Button(x + w - btn_w, y, btn_w, h);
         menu_->box(FL_NO_BOX);
@@ -258,7 +276,7 @@ public:
         int cx = bx + bw / 2;
         int cy = by + bh / 2;
         fl_color(C_TEXT);
-        fl_polygon(cx - 9, cy - 4, cx + 9, cy - 4, cx, cy + 5);
+        fl_polygon(cx - 7, cy - 3, cx + 7, cy - 3, cx, cy + 4);
     }
 
 private:
@@ -297,7 +315,7 @@ public:
     {
         fl_color(C_HEADER);
         fl_rectf(x(), y(), w(), h());
-        int d = 16;
+        int d = 14;
         int cx = x() + 4;
         int cy = y() + (h() - d) / 2;
         fl_color(live_ ? C_ACCENT : C_LIVE_OFF);
@@ -331,17 +349,21 @@ public:
         fl_color(C_HEADER);
         fl_rectf(x(), y(), w(), h());
         // Logo links, in een wit vlak zodat het op de donkere balk leesbaar blijft
+        int lx = x() + PAD;
+        int ly = y() + (h() - LOGO) / 2;
         fl_color(C_WHITE);
-        fl_rectf(24, 14, 56, 56);
-        Fl_Pixmap logo(preek_logo_xpm);
-        logo.draw(24, 14, 56, 56);
+        fl_rectf(lx, ly, LOGO, LOGO);
+        static Fl_Pixmap logo(preek_logo_xpm);
+        static Fl_Image *small = logo.copy(LOGO - 4, LOGO - 4);
+        small->draw(lx + 2, ly + 2);
     }
 };
 
 // ---------- lettertypen ----------
+// De meegeleverde lettertypen worden uit de programmamap geladen, zodat ze niet
+// geïnstalleerd hoeven te zijn. Lukt dat niet, dan Segoe UI (Windows) of Helvetica Neue (Mac).
 
 #ifdef _WIN32
-// Laadt de meegeleverde lettertypen uit de programmamap, zodat ze niet geïnstalleerd hoeven te zijn.
 bool load_private_font(const std::wstring &path)
 {
     return AddFontResourceExW(path.c_str(), FR_PRIVATE, nullptr) > 0;
@@ -355,6 +377,37 @@ std::wstring exe_folder()
     size_t slash = p.find_last_of(L"\\/");
     return slash == std::wstring::npos ? L"." : p.substr(0, slash);
 }
+#elif defined(__APPLE__)
+bool register_font_file(const std::string &path)
+{
+    CFURLRef url = CFURLCreateFromFileSystemRepresentation(nullptr, reinterpret_cast<const UInt8 *>(path.c_str()),
+                                                           static_cast<CFIndex>(path.size()), false);
+    if (url == nullptr) {
+        return false;
+    }
+    CFErrorRef err = nullptr;
+    bool ok = CTFontManagerRegisterFontsForURL(url, kCTFontManagerScopeProcess, &err);
+    if (!ok && err != nullptr && CFErrorGetCode(err) == kCTFontManagerErrorAlreadyRegistered) {
+        ok = true;
+    }
+    if (err != nullptr) {
+        CFRelease(err);
+    }
+    CFRelease(url);
+    return ok;
+}
+
+std::string exe_folder()
+{
+    char buf[PATH_MAX];
+    uint32_t size = sizeof(buf);
+    if (_NSGetExecutablePath(buf, &size) != 0) {
+        return ".";
+    }
+    std::string p(buf);
+    size_t slash = p.find_last_of('/');
+    return slash == std::string::npos ? "." : p.substr(0, slash);
+}
 #endif
 
 void setup_fonts()
@@ -367,19 +420,39 @@ void setup_fonts()
     bool archivo = false;
 #ifdef _WIN32
     std::wstring dir = exe_folder() + L"\\fonts\\";
-    bool a = load_private_font(dir + L"Archivo-Variable.ttf");
+    bool a = load_private_font(dir + L"Archivo-Regular.ttf");
     bool b = load_private_font(dir + L"ArchivoBlack-Regular.ttf");
     archivo = a && b;
-#endif
     if (archivo) {
         Fl::set_font(F_TEXT, "Archivo");
         Fl::set_font(F_HEAD, "Archivo Black");
     }
     else {
-        // Terugval zoals afgesproken: Segoe UI
         Fl::set_font(F_TEXT, "Segoe UI");
         Fl::set_font(F_HEAD, "Segoe UI Black");
     }
+#elif defined(__APPLE__)
+    // In de app staan de lettertypen in Contents/Resources/fonts; naast een losse butt in fonts/.
+    const std::string dirs[] = {exe_folder() + "/../Resources/fonts/", exe_folder() + "/fonts/"};
+    for (const std::string &dir : dirs) {
+        if (register_font_file(dir + "Archivo-Regular.ttf") && register_font_file(dir + "ArchivoBlack-Regular.ttf")) {
+            archivo = true;
+            break;
+        }
+    }
+    if (archivo) {
+        Fl::set_font(F_TEXT, "Archivo-Regular");
+        Fl::set_font(F_HEAD, "ArchivoBlack-Regular");
+    }
+    else {
+        Fl::set_font(F_TEXT, "HelveticaNeue");
+        Fl::set_font(F_HEAD, "HelveticaNeue-Bold");
+    }
+#else
+    (void)archivo;
+    Fl::set_font(F_TEXT, FL_HELVETICA);
+    Fl::set_font(F_HEAD, FL_HELVETICA_BOLD);
+#endif
 }
 
 void on_fetch(Fl_Widget *, void *)
@@ -396,98 +469,79 @@ void on_send(Fl_Widget *, void *)
     }
 }
 
-void on_close(Fl_Widget *w, void *)
-{
-    w->hide();
-    if (st.actions.closed) {
-        st.actions.closed();
-    }
-}
-
 } // namespace
 
-void window_create(const WindowActions &actions)
+int panel_width()
+{
+    return W;
+}
+
+int panel_height()
+{
+    return H;
+}
+
+Fl_Group *panel_create(int x0, int y0, const WindowActions &actions)
 {
     if (st.win != nullptr) {
-        return;
+        return st.win;
     }
     st.actions = actions;
     setup_fonts();
 
-    Fl_Double_Window *win = new Fl_Double_Window(W, H, "Preekgegevens");
-    win->color(C_BG);
-    win->box(FL_FLAT_BOX);
-    win->callback(on_close);
-    win->begin();
+    Fl_Group *g = new Fl_Group(x0, y0, W, H);
+    g->color(C_BG);
+    g->box(FL_FLAT_BOX);
 
-    HeaderBar *header = new HeaderBar(0, 0, W, HEADER_H);
-    (void)header;
-    Fl_Box *title = label_box(96, 12, 420, 60, "Preekgegevens", C_WHITE);
+    new HeaderBar(x0, y0, W, HEADER_H);
+    Fl_Box *title = label_box(x0 + PAD + LOGO + 12, y0, 230, HEADER_H, "Preekgegevens", C_WHITE);
     title->labelfont(F_HEAD);
     title->labelsize(SIZE_HEAD);
-    st.live = new LiveBox(W - 170, 0, 150, HEADER_H);
+    st.live = new LiveBox(x0 + W - 120, y0, 112, HEADER_H);
 
-    const int LX = 28;   // labels
-    const int FX = 190;  // velden
-    const int FW = W - FX - 28;
-    const int FH = 44;
+    const int LX = x0 + PAD;           // labels
+    const int FX = x0 + PAD + LABEL_W; // velden
+    const int FW = W - LABEL_W - 2 * PAD;
+    int y = y0 + HEADER_H + PAD;
 
     // Rij 1: Datum en Ophalen uit agenda
-    label_box(LX, 112, 150, FH, "Datum", C_TEXT);
-    st.datum = new RoundInput(FX, 112, 250, FH);
-    st.agenda = new PillButton(FX + 250 + 16, 112, FW - 266, FH, "Ophalen uit agenda", true);
+    label_box(LX, y, LABEL_W, FH, "Datum", C_TEXT);
+    const int DATE_W = 126;
+    st.datum = new RoundInput(FX, y, DATE_W, FH);
+    st.agenda = new PillButton(FX + DATE_W + 8, y, FW - DATE_W - 8, FH, "Ophalen uit agenda", true);
     st.agenda->callback(on_fetch);
+    y += ROW;
 
     // Rij 2: Serie
-    label_box(LX, 172, 150, FH, "Serie", C_TEXT);
-    st.serie = new ChoiceInput(FX, 172, FW, FH);
+    label_box(LX, y, LABEL_W, FH, "Serie", C_TEXT);
+    st.serie = new ChoiceInput(FX, y, FW, FH);
+    y += ROW;
 
     // Rij 3: Titel
-    label_box(LX, 232, 150, FH, "Titel", C_TEXT);
-    st.titel = new RoundInput(FX, 232, FW, FH);
+    label_box(LX, y, LABEL_W, FH, "Titel", C_TEXT);
+    st.titel = new RoundInput(FX, y, FW, FH);
+    y += ROW;
 
     // Rij 4: Spreker
-    label_box(LX, 292, 150, FH, "Spreker", C_TEXT);
-    st.spreker = new ChoiceInput(FX, 292, FW, FH);
+    label_box(LX, y, LABEL_W, FH, "Spreker", C_TEXT);
+    st.spreker = new ChoiceInput(FX, y, FW, FH);
+    y += ROW;
 
-    // Rij 5: Versturen (oranje pil) en de statusregel
-    st.versturen = new PillButton(FX, 360, 220, 52, "Versturen", false);
+    // Rij 5: Versturen (oranje pil) en daaronder de statusregel
+    st.versturen = new PillButton(FX, y, 150, BTN_H, "Versturen", false);
     st.versturen->callback(on_send);
-    st.status = label_box(FX, 420, FW, 32, "", C_MUTED);
+    y += BTN_H + 4;
+    st.status = label_box(LX, y, W - 2 * PAD, STATUS_H, "", C_MUTED);
 
-    win->end();
-    win->resizable(nullptr);
-    win->size_range(W, H, W, H);
+    g->end();
+    // Het paneel groeit niet mee als het hoofdvenster groter wordt
+    g->resizable(nullptr);
 
-    st.win = win;
+    st.win = g;
     st.serie->input()->value("");
     st.spreker->input()->value("");
     st.status->label("");
-}
-
-void window_show(Fl_Window *main_window)
-{
-    if (st.win == nullptr) {
-        return;
-    }
-    if (!st.positioned && main_window != nullptr) {
-        // Naast het hoofdvenster, niet erover heen
-        st.win->position(main_window->x() + main_window->w() + 8, main_window->y());
-        st.positioned = true;
-    }
-    st.win->show();
-}
-
-void window_hide()
-{
-    if (st.win != nullptr) {
-        st.win->hide();
-    }
-}
-
-bool window_visible()
-{
-    return st.win != nullptr && st.win->shown();
+    return g;
 }
 
 void window_set_fields(const std::string &datum_nl, const std::string &serie,
@@ -541,11 +595,6 @@ void window_set_live(bool live)
     if (st.live != nullptr) {
         st.live->set_live(live);
     }
-}
-
-Fl_Window *window_widget()
-{
-    return st.win;
 }
 
 void window_set_busy(bool busy)

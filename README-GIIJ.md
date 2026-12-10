@@ -1,26 +1,34 @@
 # BUTT voor Geloof in IJsselstein
 
-Dit is BUTT met een extra venster: **Preekgegevens**. Daarin staan de datum, de serie, de titel en de spreker van de dienst. Die gegevens gaan mee met de stream, zodat het archief de preek zonder handwerk goed zet.
+Dit is BUTT met een extra paneel in het hoofdvenster: **Preekgegevens**. Daarin staan de datum, de serie, de titel en de spreker van de dienst. Die gegevens gaan mee met de stream, zodat het archief de preek zonder handwerk goed zet.
 
-**Op zondag hoeft niemand iets te doen.** Zet de computer aan. BUTT start zoals altijd, en het venster haalt de dienst van vandaag uit de agenda en stuurt die door zodra BUTT verbonden is. Invullen is alleen nodig als het anders loopt dan de agenda zegt.
+**Op zondag hoeft niemand iets te doen.** Zet de computer aan. BUTT start zoals altijd, en het paneel haalt de dienst van vandaag uit de agenda en stuurt die door zodra BUTT verbonden is. Invullen is alleen nodig als het anders loopt dan de agenda zegt.
 
 ## Installeren op de kerkcomputer
 
 1. Pak `butt-giij-<versie>-win64.zip` uit in een map.
 2. Kopieer alles uit die map over de bestaande BUTT-map heen (waar `butt.exe` staat). Bestaande instellingen blijven staan; je hoeft de server niet opnieuw in te vullen.
-3. Start BUTT. Het venster **Preekgegevens** opent naast het hoofdvenster.
+3. Start BUTT. Het paneel **Preekgegevens** staat in het hoofdvenster, onder de knoppen van BUTT.
 
 Terug naar de oude versie kan altijd: zet de oude `butt.exe` terug.
 
-## Het venster gebruiken
+## Installeren op een Mac
+
+1. Pak `butt-giij-<versie>-macos-arm64.zip` uit (dubbelklik) en sleep **BUTT GIIJ** naar de map Apps.
+2. De eerste keer: klik met de rechtermuisknop op de app en kies **Open**, en daarna nog eens **Open**. De app is niet door Apple ondertekend, dus macOS vraagt dit één keer.
+3. Geef toestemming voor de microfoon als macOS daarom vraagt; anders hoort BUTT niets.
+4. Vul bij **Settings** de server in (zoals op de kerkcomputer). De Mac-versie gebruikt eigen instellingen in `~/.buttrc`.
+
+De zip werkt op Macs met Apple-chip (M1 en nieuwer).
+
+## Het paneel gebruiken
 
 - **Datum**: staat op vandaag. Typ een andere datum als dat nodig is (dd-mm-jjjj).
 - **Ophalen uit agenda**: vult de velden voor de datum die er staat.
 - **Serie** en **Spreker**: kies uit de lijst, of typ zelf. De voorganger staat bovenaan.
 - **Versturen**: stuurt de gegevens naar de server. Pas dan gaan ze mee. Tijdens het typen gebeurt niets.
 - De **statusregel** onder de knop zegt wat er gebeurt, bijvoorbeeld "Verstuurd om 10:02".
-- In het hoofdvenster staat onderaan de titel die nu verstuurd is, met de knop **Preek** om het venster weer te openen.
-- Het bolletje rechtsboven in het venster is **oranje** als BUTT uitzendt en **grijs** als niet.
+- Het bolletje rechtsboven in het paneel is **oranje** als BUTT uitzendt en **grijs** als niet.
 
 Alles werkt ook met het toetsenbord: Tab gaat van veld naar veld, Enter bij de titel verstuurt.
 
@@ -30,14 +38,14 @@ Alles werkt ook met het toetsenbord: Tab gaat van veld naar veld, Enter bij de t
 - **"Agenda niet bereikbaar, vul zelf in."** De website antwoordt niet. Vul de velden zelf in en klik op Versturen. De lijsten met series en sprekers van de laatste keer zijn dan nog beschikbaar.
 - **"Wordt verstuurd zodra BUTT live is"**: de titel staat klaar. Zodra BUTT verbonden is, gaat hij vanzelf naar de server. Dat hoef je niet opnieuw te doen.
 - **"Versturen mislukt, probeert het opnieuw"**: BUTT probeert het elke 10 seconden opnieuw zolang de verbinding er is.
-- **Herstart op dezelfde dag**: de laatst verstuurde gegevens komen terug en worden opnieuw verstuurd. Op een nieuwe dag begint het venster weer bij de agenda.
+- **Herstart op dezelfde dag**: de laatst verstuurde gegevens komen terug en worden opnieuw verstuurd. Op een nieuwe dag begint het paneel weer bij de agenda.
 
 ## Instellingen (`preek.ini`)
 
 Het bestand `preek.ini` staat naast het BUTT-instellingenbestand. Daarin staan:
 
 - `base_url`: het adres van de website (standaard `https://luisteren.geloofinijsselstein.nl`).
-- `auto_open`: `1` om het venster bij het starten te openen, `0` om het niet te openen.
+- `auto_open`: wordt niet meer gebruikt (het paneel staat altijd in het hoofdvenster).
 - `auto_agenda`: `1` om de dienst van vandaag bij het starten op te halen, `0` om dat niet te doen.
 
 Bewerk dit bestand alleen als BUTT is afgesloten.
@@ -48,7 +56,17 @@ Voor de Windows-versie is een Windows-computer met MSYS2 nodig, of de GitHub-wor
 
     bash scripts/build-windows.sh
 
-Het script draait eerst de unittests, bouwt BUTT en zet de zip en de broncode in `dist/`. De pakketten staan in de workflow. Na installatie van MSYS2 kun je ze zo installeren:
+Het script draait eerst de unittests, bouwt BUTT en zet de zip en de broncode in `dist/`. De afhankelijkheden installeer je eenmalig met (in MSYS2 MINGW64):
+
+    bash scripts/install-deps-windows.sh
+
+Dat script bouwt ook FLTK en PortMidi, omdat die niet meer als pakket in MSYS2 staan.
+
+Voor de Mac-versie (met Homebrew, zie de pakketten bovenin het script):
+
+    bash scripts/build-mac.sh
+
+Dat maakt `dist/BUTT GIIJ.app` en een zip daarvan.
 
 
 De broncode is GPL-2.0. Wordt de exe buiten de kerk gedeeld, dan moet de broncode openbaar zijn; zie de zip met de broncode in `dist/`.

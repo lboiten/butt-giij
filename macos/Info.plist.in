@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- GIIJ: Info.plist voor de Mac-app van BUTT (Geloof in IJsselstein) -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>BUTT GIIJ</string>
+    <key>CFBundleDisplayName</key>
+    <string>BUTT (Geloof in IJsselstein)</string>
+    <key>CFBundleIdentifier</key>
+    <string>nl.geloofinijsselstein.butt-giij</string>
+    <key>CFBundleExecutable</key>
+    <string>butt</string>
+    <key>CFBundleIconFile</key>
+    <string>giij</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>@VERSION@</string>
+    <key>CFBundleVersion</key>
+    <string>@VERSION@</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>11.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>BUTT gebruikt de geluidsingang om de dienst live uit te zenden.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>BUTT kan de titel van het nummer dat speelt in Muziek of Spotify uitlezen.</string>
+</dict>
+</plist>

@@ -11,7 +11,7 @@ if [[ "${MSYSTEM:-}" != "MINGW64" ]]; then
 fi
 
 pacman -S --needed --noconfirm \
-    git base-devel autoconf automake libtool zip \
+    git base-devel autoconf automake libtool zip gettext-devel \
     mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf mingw-w64-x86_64-cmake \
     mingw-w64-x86_64-curl mingw-w64-x86_64-libogg mingw-w64-x86_64-libvorbis \
     mingw-w64-x86_64-lame mingw-w64-x86_64-flac mingw-w64-x86_64-opus \
