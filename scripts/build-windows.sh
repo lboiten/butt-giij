@@ -31,7 +31,7 @@ bash scripts/run-tests.sh
 
 # 2. Bouwen zoals de handleiding van BUTT (autoreconf, configure, make). AAC is niet nodig:
 #    de stream is MP3.
-autoreconf -i
+autoreconf -fi
 ./configure --disable-aac --without-jack --without-pulseaudio
 make -j"$(nproc)"
 
