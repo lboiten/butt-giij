@@ -1,0 +1,50 @@
+# GIIJ: bouwt BUTT (Geloof in IJsselstein) voor Windows 64-bit op een Windows-runner met MSYS2.
+name: windows-build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git
+            base-devel
+            autoconf
+            automake
+            libtool
+            zip
+            mingw-w64-x86_64-toolchain
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-fltk
+            mingw-w64-x86_64-curl
+            mingw-w64-x86_64-libogg
+            mingw-w64-x86_64-libvorbis
+            mingw-w64-x86_64-lame
+            mingw-w64-x86_64-flac
+            mingw-w64-x86_64-opus
+            mingw-w64-x86_64-portaudio
+            mingw-w64-x86_64-portmidi
+            mingw-w64-x86_64-libsamplerate
+            mingw-w64-x86_64-libdatachannel
+
+      - name: Bouwen en inpakken
+        run: bash scripts/build-windows.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: butt-giij-win64
+          path: dist/*
+          if-no-files-found: error
