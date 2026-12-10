@@ -37,4 +37,14 @@ cmake -S portmidi -B portmidi/build -G "MSYS Makefiles" -DCMAKE_INSTALL_PREFIX=/
 cmake --build portmidi/build -j"$(nproc)"
 cmake --install portmidi/build
 
+# fdk-aac: alleen de headers. BUTT laadt AAC op Windows pas tijdens het draaien uit een
+# DLL (src/aac_dll.cpp) en heeft de headers ook nodig als AAC uit staat. De bibliotheek
+# zelf wordt niet gebouwd en niet meegeleverd.
+git clone --depth 1 https://github.com/mstorsjo/fdk-aac.git
+mkdir -p /mingw64/include/fdk-aac
+cp fdk-aac/libAACenc/include/aacenc_lib.h fdk-aac/libAACdec/include/aacdecoder_lib.h \
+   fdk-aac/libSYS/include/FDK_audio.h fdk-aac/libSYS/include/genericStds.h \
+   fdk-aac/libSYS/include/machine_type.h fdk-aac/libSYS/include/syslib_channelMapDescr.h \
+   /mingw64/include/fdk-aac/
+
 echo "Afhankelijkheden geïnstalleerd."
