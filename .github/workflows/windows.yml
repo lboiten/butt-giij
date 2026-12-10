@@ -19,25 +19,24 @@ jobs:
         with:
           msystem: MINGW64
           update: true
-          install: >-
-            git
-            base-devel
-            autoconf
-            automake
-            libtool
-            zip
-            mingw-w64-x86_64-toolchain
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-fltk
-            mingw-w64-x86_64-curl
-            mingw-w64-x86_64-libogg
-            mingw-w64-x86_64-libvorbis
-            mingw-w64-x86_64-lame
-            mingw-w64-x86_64-flac
-            mingw-w64-x86_64-opus
-            mingw-w64-x86_64-portaudio
-            mingw-w64-x86_64-portmidi
-            mingw-w64-x86_64-libsamplerate
+
+      - name: Pakketten installeren
+        run: |
+          pacman -S --needed --noconfirm \
+            git base-devel autoconf automake libtool zip \
+            mingw-w64-x86_64-gcc \
+            mingw-w64-x86_64-pkgconf \
+            mingw-w64-x86_64-fltk \
+            mingw-w64-x86_64-curl \
+            mingw-w64-x86_64-libogg \
+            mingw-w64-x86_64-libvorbis \
+            mingw-w64-x86_64-lame \
+            mingw-w64-x86_64-flac \
+            mingw-w64-x86_64-opus \
+            mingw-w64-x86_64-portaudio \
+            mingw-w64-x86_64-portmidi \
+            mingw-w64-x86_64-libsamplerate \
+            mingw-w64-x86_64-gettext
 
       - name: Bouwen en inpakken
         run: bash scripts/build-windows.sh
