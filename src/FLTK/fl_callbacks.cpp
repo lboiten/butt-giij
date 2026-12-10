@@ -1,4 +1,5 @@
 // FLTK callback functions for butt
+// GIIJ: 2026-12-10 - preek-titel in update_song() en na het verbinden, venstertitel (zie src/preek.cpp)
 //
 // Copyright 2007-2018 by Daniel Noethen.
 //
@@ -61,6 +62,7 @@
 #include "command.h"
 #include "url.h"
 #include "atom.h"
+#include "../preek.h" // GIIJ: 2026-12-10 - venster Preekgegevens
 #ifdef WITH_RADIOCO
 #include "radioco.h"
 #include "oauth.h"
@@ -349,6 +351,7 @@ void button_connect_cb(void)
     if (!cfg.main.song_update && !cfg.main.app_update) {
         Fl::add_timeout(cfg.main.song_delay, &update_song, &called_from_connect_cb);
     }
+    preek::on_connected(); // GIIJ: 2026-12-10 - preek-titel opnieuw versturen na elke verbinding
 
     deactivate_stream_ui_elements();
 
@@ -938,7 +941,7 @@ void button_disconnect_cb(bool ask)
         }
 
         if (strlen(cfg.gui.window_title) == 0) {
-            fl_g->window_main->label(PACKAGE_STRING);
+            fl_g->window_main->label(GIIJ_WINDOW_TITLE); // GIIJ: 2026-12-10
         }
 
 #ifdef WIN32
@@ -1293,7 +1296,10 @@ void update_song(void *user_data)
         called_from_connect_cb = 0;
     }
 
-    if (!connected || cfg.main.song == NULL) {
+    // GIIJ: 2026-12-10 - een preek-titel vervangt de songtitel (zie src/preek.cpp)
+    bool preek_song = connected && preek::song_override(song_buf, sizeof(song_buf));
+
+    if (!connected || (cfg.main.song == NULL && !preek_song)) {
         return;
     }
 
@@ -1308,14 +1314,16 @@ void update_song(void *user_data)
     }
     atom_set_int(&is_updating_song, 1);
 
-    if (cfg.main.song_prefix != NULL) {
+    if (!preek_song && cfg.main.song_prefix != NULL) { // GIIJ: 2026-12-10
         prefix_len = strlen(cfg.main.song_prefix);
         snprintf(song_buf, sizeof(song_buf), "%s", cfg.main.song_prefix);
     }
 
-    strncat(song_buf, cfg.main.song, sizeof(song_buf) - 1 - prefix_len);
+    if (!preek_song) { // GIIJ: 2026-12-10
+        strncat(song_buf, cfg.main.song, sizeof(song_buf) - 1 - prefix_len);
+    }
 
-    if (cfg.main.song_suffix != NULL) {
+    if (!preek_song && cfg.main.song_suffix != NULL) { // GIIJ: 2026-12-10
         suffix_len = strlen(cfg.main.song_suffix);
         strncat(song_buf, cfg.main.song_suffix, sizeof(song_buf) - 1 - prefix_len - suffix_len);
     }
@@ -1340,7 +1348,12 @@ void update_song(void *user_data)
         xc_update_song = &sc_update_song;
     }
 
-    if (xc_update_song(song_buf) == 0) {
+    int update_ret = xc_update_song(song_buf); // GIIJ: 2026-12-10 - resultaat voor de preek-wachtrij
+    if (preek_song) {
+        preek::song_result(update_ret);
+    }
+
+    if (update_ret == 0) {
         snprintf(text_buf, sizeof(text_buf), _("Updated songname to:\n%s\n"), song_buf);
 
         print_info(text_buf, 0);
@@ -3821,7 +3834,7 @@ void input_gui_window_title_cb(void)
         fl_g->window_main->label(cfg.gui.window_title);
     }
     else {
-        fl_g->window_main->label(PACKAGE_STRING);
+        fl_g->window_main->label(GIIJ_WINDOW_TITLE); // GIIJ: 2026-12-10
     }
 }
 

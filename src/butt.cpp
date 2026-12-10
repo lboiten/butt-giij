@@ -73,6 +73,7 @@
 #endif
 
 #include "port_midi.h"
+#include "preek.h" // GIIJ: 2026-12-10 - venster Preekgegevens
 
 int g_print_debug_info = 0;
 
@@ -762,7 +763,9 @@ int main(int argc, char *argv[])
     fl_g->window_main->xclass("butt_FLTK");
 
     DEBUG_LOG("Showing GUI");
+    preek::attach_main_window(fl_g->window_main); // GIIJ: 2026-12-10 - knop Preek onder het hoofdvenster
     fl_g->window_main->show();
+    preek::init(cfg_path, fl_g->window_main);     // GIIJ: 2026-12-10 - Preekgegevens starten
     fl_font(fl_font(), 10);
 
     strcpy(lcd_buf, _("idle"));
@@ -800,7 +803,8 @@ int main(int argc, char *argv[])
     snprintf(info_buf, sizeof(info_buf),
              _("Starting %s\nWritten by Daniel Nöthen\n"
                "iPhone/iPad client: https://izicast.de\n"
-               "Donate: paypal@danielnoethen.de\n"),
+               "Donate: paypal@danielnoethen.de\n"
+               "Aangepaste versie voor Geloof in IJsselstein (niet de officiële release)\n"),
              PACKAGE_STRING);
     print_info(info_buf, 0);
 

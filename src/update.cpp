@@ -1,3 +1,5 @@
+// GIIJ: 2026-12-10 - updatecontrole uitgeschakeld: geen verbinding met danielnoethen.de
+// (alleen het ingestelde basisadres en de streamserver, zie CHANGES-GIIJ.md)
 #include <stdio.h>
 #include <string.h>
 
@@ -11,6 +13,8 @@ char BUTTM_text[1024];
 
 int update_check_for_new_version(void)
 {
+    // GIIJ: 2026-12-10 - geen verbinding maken
+    return UPDATE_SOCKET_ERROR;
     int ret;
     char response[1024];
 
@@ -51,6 +55,8 @@ int update_check_for_new_version(void)
 
 int update_check_for_BUTTM(void)
 {
+    // GIIJ: 2026-12-10 - geen verbinding maken
+    return UPDATE_SOCKET_ERROR;
     int ret;
     char response[1024];
 
