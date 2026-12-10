@@ -40,6 +40,7 @@ Niets anders is veranderd. De audiothread, het verbinden en herverbinden, de opd
 ## Keuzes die bewust zijn gemaakt
 
 - **Songtitel via de bestaande functie.** De preek-titel gaat via `update_song()` en `ic_update_song()`, dezelfde weg als het veld Song Name. Zolang er een preek-titel is, vervangt die het veld Song Name (prefix en suffix vervallen). Het veld Song Name blijft zichtbaar en werkt weer zodra er geen preek-titel is.
+- **Songtekst uit bestand of URL.** Zolang er een preek-titel is, heeft die voorrang op de songtekst uit een bestand of URL van BUTT. Die functies blijven werken zodra er geen preek-titel is.
 - **Updatecontrole uit.** De upstream-controle belt danielnoethen.de. Dat mag volgens de eisen niet. De knop "controleer op updates" in de instellingen meldt daarom alleen dat de controle niet lukt.
 - **Aparte instellingen.** De instellingen staan in `preek.ini` naast het BUTT-instellingenbestand. Het BUTT-instellingenbestand wordt niet aangepast, dus bestaande instellingen blijven werken.
 - **Lettergrootte.** Alle tekst is minimaal 21 pixels, wat bij 96 dpi ongeveer 16 punten is.
