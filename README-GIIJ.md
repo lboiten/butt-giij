@@ -50,6 +50,5 @@ Voor de Windows-versie is een Windows-computer met MSYS2 nodig, of de GitHub-wor
 
 Het script draait eerst de unittests, bouwt BUTT en zet de zip en de broncode in `dist/`. De pakketten staan in de workflow. Na installatie van MSYS2 kun je ze zo installeren:
 
-    pacman -S --needed base-devel autoconf automake libtool zip git mingw-w64-x86_64-toolchain mingw-w64-x86_64-pkgconf mingw-w64-x86_64-fltk mingw-w64-x86_64-curl mingw-w64-x86_64-libogg mingw-w64-x86_64-libvorbis mingw-w64-x86_64-lame mingw-w64-x86_64-flac mingw-w64-x86_64-opus mingw-w64-x86_64-portaudio mingw-w64-x86_64-portmidi mingw-w64-x86_64-libsamplerate mingw-w64-x86_64-libdatachannel
 
 De broncode is GPL-2.0. Wordt de exe buiten de kerk gedeeld, dan moet de broncode openbaar zijn; zie de zip met de broncode in `dist/`.

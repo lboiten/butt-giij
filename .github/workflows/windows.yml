@@ -38,7 +38,6 @@ jobs:
             mingw-w64-x86_64-portaudio
             mingw-w64-x86_64-portmidi
             mingw-w64-x86_64-libsamplerate
-            mingw-w64-x86_64-libdatachannel
 
       - name: Bouwen en inpakken
         run: bash scripts/build-windows.sh
