@@ -146,7 +146,7 @@ case "${host_os}" in
             AS_IF([test "x$client_only" != "xyes"], 
             [
                 AC_CHECK_LIB([datachannel], [rtcCreatePeerConnection], [],
-	            [] dnl GIIJ: WebRTC is optioneel; zonder libdatachannel is er geen WebRTC)
+	            []) dnl GIIJ: WebRTC is optioneel; zonder libdatachannel geen WebRTC
             ])
         ])
     ;;
@@ -161,7 +161,7 @@ case "${host_os}" in
         AS_IF([test "x$client_only" != "xyes"], 
         [
             AC_CHECK_LIB([datachannel], [rtcCreatePeerConnection], [],
-	        [] dnl GIIJ: WebRTC is optioneel; zonder libdatachannel is er geen WebRTC)
+	        []) dnl GIIJ: WebRTC is optioneel; zonder libdatachannel geen WebRTC
         ])
 	;;
     darwin*)
@@ -174,7 +174,7 @@ case "${host_os}" in
         AS_IF([test "x$client_only" != "xyes"], 
         [
             AC_CHECK_LIB([datachannel], [rtcCreatePeerConnection], [],
-	        [] dnl GIIJ: WebRTC is optioneel; zonder libdatachannel is er geen WebRTC)
+	        []) dnl GIIJ: WebRTC is optioneel; zonder libdatachannel geen WebRTC
         ])
         ;;
     freebsd*)
@@ -196,7 +196,7 @@ case "${host_os}" in
             AS_IF([test "x$client_only" != "xyes"], 
             [
                 AC_CHECK_LIB([datachannel], [rtcCreatePeerConnection], [],
-	            [] dnl GIIJ: WebRTC is optioneel; zonder libdatachannel is er geen WebRTC)
+	            []) dnl GIIJ: WebRTC is optioneel; zonder libdatachannel geen WebRTC
             ])
         ])
         ;;
