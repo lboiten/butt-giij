@@ -1,0 +1,8 @@
+# Bouwresultaten (GIIJ)
+dist/
+*.o
+*.lo
+*.la
+.deps/
+.libs/
+autom4te.cache/
