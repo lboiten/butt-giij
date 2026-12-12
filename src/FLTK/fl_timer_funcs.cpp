@@ -49,6 +49,7 @@
 #include "logos.h"
 #include "Fl_LED.h"
 #include "command.h"
+#include "preek.h" // GIIJ: 2026-12-12 - stand-by
 #include "url.h"
 #ifdef WITH_RADIOCO
 #include "radioco.h"
@@ -785,7 +786,7 @@ void stream_silence_timer(void *)
     // printf("stream_silence_timer\n");
 
     static timer_ms_t silence_timer;
-    if (silence_detected == true) {
+    if (silence_detected == true && !preek::standby()) { // GIIJ: 2026-12-12 - tijdens stand-by telt stilte niet mee
         if (silence_timer.is_running == false) {
             timer_init(&silence_timer, cfg.main.silence_threshold);
             timer_start(&silence_timer);

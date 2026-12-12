@@ -151,6 +151,11 @@ Fl_Color theme_live_color()
     return C_ACCENT;
 }
 
+Fl_Color theme_standby_color()
+{
+    return C_STANDBY;
+}
+
 void theme_colors()
 {
     setup_fonts();

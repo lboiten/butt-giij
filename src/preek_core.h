@@ -71,6 +71,21 @@ std::vector<std::string> speaker_choices(const std::vector<std::string> &names);
 // Bouwt de keuzelijst voor series: "Geen serie" eerst.
 std::vector<std::string> series_choices(const std::vector<std::string> &names);
 
+// Bewaakt stand-by: geeft een waarschuwing als er al een tijd geluid is terwijl we niet live zijn.
+// Korte stiltes (spreekpauzes) tellen mee als geluid; na een lange stilte begint het opnieuw.
+class StandbyWatch {
+public:
+    static constexpr double WARN_SECONDS = 60.0;
+    static constexpr double GAP_SECONDS = 20.0;
+
+    // Elke dt seconden aanroepen. Geeft true zolang de waarschuwing zichtbaar moet zijn.
+    bool update(double dt, bool standby, bool sound);
+
+private:
+    double sound_for_ = 0; // seconden sinds het geluid begon (0 = geen geluid)
+    double quiet_for_ = 0; // seconden stilte sinds het laatste geluid
+};
+
 // Wachtrij voor de songtitel. Bewaart de titel tot BUTT verbonden is en stuurt
 // hem opnieuw na elke herverbinding.
 class TitleQueue {

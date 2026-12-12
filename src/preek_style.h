@@ -22,6 +22,7 @@ const Fl_Color C_BG = fl_rgb_color(0xF7, 0xF7, 0xF7);
 const Fl_Color C_LINE = fl_rgb_color(0xE0, 0xE0, 0xE0);
 const Fl_Color C_LINE_DARK = fl_rgb_color(0xBD, 0xBD, 0xBD);
 const Fl_Color C_WHITE = fl_rgb_color(0xFF, 0xFF, 0xFF);
+const Fl_Color C_STANDBY = fl_rgb_color(0xFF, 0xD9, 0x99); // licht oranje: verbonden, niet live
 const Fl_Color C_LIVE_OFF = fl_rgb_color(0x9E, 0x9E, 0x9E);
 
 // Lettertypen (eigen indexen boven FL_FREE_FONT)

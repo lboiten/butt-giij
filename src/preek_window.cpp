@@ -53,8 +53,9 @@ const int LABEL_W = 84;
 const int FH = 34;      // hoogte van een veld
 const int ROW = FH + 8; // afstand tussen twee rijen
 const int BTN_H = 38;
+const int AIR_ROW = BTN_H + 10; // knoppen Stand-by en Ga live
 const int STATUS_H = 26;
-const int H = HEADER_H + PAD + 4 * ROW + BTN_H + 4 + STATUS_H + PAD;
+const int H = HEADER_H + PAD + AIR_ROW + 4 * ROW + BTN_H + 4 + STATUS_H + PAD;
 
 // Het paneel is één keer gebouwd; de widgets blijven leven tot BUTT stopt.
 struct State {
@@ -68,6 +69,11 @@ struct State {
     class PillButton *versturen = nullptr;
     Fl_Box *status = nullptr;
     class LiveBox *live = nullptr;
+    Fl_Box *header = nullptr;
+    Fl_Box *title = nullptr;
+    class AirButton *standby = nullptr;
+    class AirButton *go_live = nullptr;
+    bool warning = false;
     bool fonts_ready = false;
 };
 
@@ -157,6 +163,67 @@ private:
     bool outline_;
 };
 
+// Knoppen Stand-by en Ga live. De gekozen stand is donker met een bolletje; de stap naar live is
+// oranje. Bewust geen Fl_Return_Button: Enter in een tekstveld mag nooit live zetten.
+class AirButton : public Fl_Button {
+public:
+    AirButton(int x, int y, int w, int h, bool live) : Fl_Button(x, y, w, h), live_(live)
+    {
+        box(FL_NO_BOX);
+        down_box(FL_NO_BOX);
+        labelfont(F_TEXT);
+        labelsize(SIZE_TEXT);
+        clear_visible_focus();
+        set_air(Air::Off);
+    }
+    void set_air(Air a)
+    {
+        selected_ = a == (live_ ? Air::Live : Air::Standby);
+        call_ = live_ && a == Air::Standby;
+        if (live_) {
+            label(selected_ ? "LIVE" : "Ga live");
+        }
+        else {
+            label(a == Air::Live ? "Naar stand-by" : "Stand-by");
+        }
+        redraw();
+    }
+    void draw() override
+    {
+        bool hot = (Fl::pushed() == this) || (Fl::belowmouse() == this);
+        if (selected_) {
+            fill_pill(x(), y(), w(), h(), C_HEADER);
+        }
+        else if (call_) {
+            fill_pill(x(), y(), w(), h(), hot ? C_ACCENT_HOT : C_ACCENT);
+        }
+        else {
+            fill_pill(x(), y(), w(), h(), hot ? C_LINE : C_BG);
+            stroke_pill(x(), y(), w(), h(), C_LINE_DARK);
+        }
+        if (selected_) {
+            const int d = 12;
+            fl_color(live_ ? C_ACCENT : C_STANDBY);
+            fl_pie(x() + 18, y() + (h() - d) / 2, d, d, 0, 360);
+        }
+        labelcolor(selected_ ? C_WHITE : C_TEXT);
+        draw_label();
+    }
+    int handle(int e) override
+    {
+        int r = Fl_Button::handle(e);
+        if (e == FL_ENTER || e == FL_LEAVE || e == FL_PUSH || e == FL_RELEASE) {
+            redraw();
+        }
+        return r;
+    }
+
+private:
+    bool live_;
+    bool selected_ = false;
+    bool call_ = false;
+};
+
 // Escape voor FLTK-menunamen: / is een submenu, & een sneltoets.
 std::string menu_escape(const std::string &s)
 {
@@ -240,33 +307,33 @@ private:
     std::vector<std::string> items_;
 };
 
-// Kopbalk: rechts een bolletje dat oranje is als BUTT uitzendt.
+// Kopbalk: rechts een bolletje. Oranje = live, licht oranje = stand-by, grijs = niet verbonden.
 class LiveBox : public Fl_Box {
 public:
     LiveBox(int x, int y, int w, int h) : Fl_Box(x, y, w, h, "Live") {}
-    void set_live(bool v)
+    void set_air(Air a)
     {
-        if (v != live_) {
-            live_ = v;
+        if (a != air_) {
+            air_ = a;
             redraw();
         }
     }
     void draw() override
     {
-        fl_color(C_HEADER);
+        fl_color(st.warning ? C_ACCENT : C_HEADER);
         fl_rectf(x(), y(), w(), h());
         int d = 14;
         int cx = x() + 4;
         int cy = y() + (h() - d) / 2;
-        fl_color(live_ ? C_ACCENT : C_LIVE_OFF);
+        fl_color(st.warning ? C_HEADER : air_ == Air::Live ? C_ACCENT : air_ == Air::Standby ? C_STANDBY : C_LIVE_OFF);
         fl_pie(cx, cy, d, d, 0, 360);
         fl_font(F_TEXT, SIZE_TEXT);
-        fl_color(C_WHITE);
-        fl_draw(live_ ? "Live" : "Niet live", x() + 4 + d + 8, y(), w() - d - 16, h(), FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+        fl_color(st.warning ? C_TEXT : C_WHITE);
+        fl_draw(air_ == Air::Live ? "Live" : air_ == Air::Standby ? "Stand-by" : "Niet live", x() + 4 + d + 8, y(), w() - d - 16, h(), FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     }
 
 private:
-    bool live_ = false;
+    Air air_ = Air::Off;
 };
 
 // Tekst in de kopbalk of onder de velden, met de kleuren van de huisstijl.
@@ -286,7 +353,7 @@ public:
     HeaderBar(int x, int y, int w, int h) : Fl_Box(x, y, w, h) {}
     void draw() override
     {
-        fl_color(C_HEADER);
+        fl_color(st.warning ? C_ACCENT : C_HEADER);
         fl_rectf(x(), y(), w(), h());
         // Logo links, in een wit vlak zodat het op de donkere balk leesbaar blijft
         int lx = x() + PAD;
@@ -413,6 +480,20 @@ void on_send(Fl_Widget *, void *)
     }
 }
 
+void on_standby(Fl_Widget *, void *)
+{
+    if (st.actions.standby) {
+        st.actions.standby();
+    }
+}
+
+void on_go_live(Fl_Widget *, void *)
+{
+    if (st.actions.go_live) {
+        st.actions.go_live();
+    }
+}
+
 } // namespace
 
 int panel_width()
@@ -437,16 +518,27 @@ Fl_Group *panel_create(int x0, int y0, const WindowActions &actions)
     g->color(C_BG);
     g->box(FL_FLAT_BOX);
 
-    new HeaderBar(x0, y0, W, HEADER_H);
+    st.header = new HeaderBar(x0, y0, W, HEADER_H);
     Fl_Box *title = label_box(x0 + PAD + LOGO + 12, y0, 230, HEADER_H, "Preekgegevens", C_WHITE);
     title->labelfont(F_HEAD);
     title->labelsize(SIZE_HEAD);
-    st.live = new LiveBox(x0 + W - 120, y0, 112, HEADER_H);
+    st.title = title;
+    st.live = new LiveBox(x0 + W - 126, y0, 122, HEADER_H);
 
     const int LX = x0 + PAD;           // labels
     const int FX = x0 + PAD + LABEL_W; // velden
     const int FW = W - LABEL_W - 2 * PAD;
     int y = y0 + HEADER_H + PAD;
+
+    // De stand van de uitzending
+    const int AIR_W = (W - 2 * PAD - 8) / 2;
+    st.standby = new AirButton(LX, y, AIR_W, BTN_H, false);
+    st.standby->tooltip("Verbinden met de server, maar nog geen geluid uitzenden");
+    st.standby->callback(on_standby);
+    st.go_live = new AirButton(LX + AIR_W + 8, y, AIR_W, BTN_H, true);
+    st.go_live->tooltip("Het geluid uitzenden");
+    st.go_live->callback(on_go_live);
+    y += AIR_ROW;
 
     // Rij 1: Datum en Ophalen uit agenda
     label_box(LX, y, LABEL_W, FH, "Datum", C_TEXT);
@@ -534,11 +626,27 @@ void window_set_status(const std::string &text)
     st.status->redraw();
 }
 
-void window_set_live(bool live)
+void window_set_air(Air air)
 {
-    if (st.live != nullptr) {
-        st.live->set_live(live);
+    if (st.win == nullptr) {
+        return;
     }
+    st.live->set_air(air);
+    st.standby->set_air(air);
+    st.go_live->set_air(air);
+}
+
+void window_set_warning(bool on)
+{
+    if (st.win == nullptr || st.warning == on) {
+        return;
+    }
+    st.warning = on;
+    st.title->label(on ? "Je bent niet live!" : "Preekgegevens");
+    st.title->labelcolor(on ? C_TEXT : C_WHITE);
+    st.header->redraw();
+    st.title->redraw();
+    st.live->redraw();
 }
 
 void window_set_busy(bool busy)

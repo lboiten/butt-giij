@@ -32,6 +32,14 @@ void song_result(int ret);
 // Aangeroepen zodra BUTT (opnieuw) verbonden is.
 void on_connected();
 
+// Aangeroepen zodra er geen verbinding meer is of komt (niet bij een korte storing waarna
+// BUTT zelf opnieuw verbindt). Stand-by vervalt: de volgende start is gewoon live.
+void on_disconnected();
+
+// Stand-by: wel verbonden, maar de server krijgt stilte. Alleen een vrijwilliger zet dit aan;
+// automatisch starten gaat altijd direct live. Mag vanuit elke thread worden gelezen.
+bool standby();
+
 } // namespace preek
 
 #endif

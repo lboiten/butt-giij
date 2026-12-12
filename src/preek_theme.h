@@ -20,6 +20,9 @@ void theme_apply(flgui *gui);
 // Kleur van de verbindknop als BUTT uitzendt (zelfde oranje als het bolletje Live).
 Fl_Color theme_live_color();
 
+// Kleur van de verbindknop tijdens stand-by (licht oranje).
+Fl_Color theme_standby_color();
+
 } // namespace preek
 
 #endif

@@ -1,6 +1,6 @@
 # Wijzigingen Geloof in IJsselstein (GIIJ)
 
-Basis: BUTT 1.47.0 (zie UPSTREAM.md). Versie: **1.47.0-giij.1**.
+Basis: BUTT 1.47.0 (zie UPSTREAM.md). Versie: **1.47.0-giij.2**.
 
 ## Nieuwe bestanden
 
@@ -14,7 +14,7 @@ Basis: BUTT 1.47.0 (zie UPSTREAM.md). Versie: **1.47.0-giij.1**.
 | `src/preek_logo.xpm` | Logo van de kerk (uit de mediabibliotheek van de website), 56×56. |
 | `src/third_party/nlohmann/` | nlohmann/json 3.12.0, single header, MIT (`LICENSE.MIT`). |
 | `res/fonts/` | Archivo (variabel) en Archivo Black, SIL Open Font License (`OFL-Archivo.txt`). |
-| `tests/test_preek_core.cpp` | Unittests voor de logica (93 controles). |
+| `tests/test_preek_core.cpp` | Unittests voor de logica (104 controles). |
 | `tests/fake-server/` | Nepserver voor de drie adressen (normal, slow, broken) en een controle-script. |
 | `tests/net_check.cpp` | Controle van de netwerklaag tegen de nepserver. |
 | `tests/preview_window.cpp` | Voorbeeldprogramma om het venster zonder BUTT te tekenen. |
@@ -67,3 +67,12 @@ Zie README-GIIJ.md en de sectie "Testresultaten" in de oplevering. Wat wel en ni
 - In het display staat "Geloof in IJsselstein" in plaats van de wisselende reclame (`src/FLTK/fl_timer_funcs.cpp`). De vermelding van Daniel Nöthen in het log en het tabblad Donate blijven staan.
 - `src/FLTK/FL/Fl_My_Value_Slider.H`: het invoervenstertje van een schuif heeft de gewone achtergrond.
 - Opgelost: BUTT kon bij het opstarten crashen als de website snel een fout gaf. Drie netwerkthreads gebruikten tegelijk `Fl::awake()`, dat zijn slot pas bij het eerste gebruik aanmaakt. `src/preek_net.cpp` gebruikt nu een eigen wachtrij die de GUI-thread uitleest.
+
+## 2026-12-12: stand-by (versie 1.47.0-giij.2)
+
+- Nieuwe stand tussen niet verbonden en live: verbonden, maar de server krijgt stilte. Knoppen **Stand-by** en **Ga live** in het paneel (`src/preek_window.cpp`), logica in `src/preek.cpp`.
+- `src/port_audio.cpp`: tijdens stand-by gaat er stilte in de buffer naar de server. De meters, de signaal- en stiltedetectie en de opname krijgen het echte geluid.
+- `src/FLTK/fl_timer_funcs.cpp`: automatisch stoppen bij stilte telt niet tijdens stand-by. Zonder stand-by is er niets veranderd.
+- `src/FLTK/fl_callbacks.cpp`: songtitels wachten tot live; stand-by vervalt bij het verbreken of mislukken van de verbinding, zodat een automatische start altijd live is. Bij opnieuw verbinden na een storing blijft de stand zoals hij was.
+- Automatisch starten roept `button_connect_cb()` ook aan als er al verbinding is. Daarom heft alleen een klik op de verbindknop stand-by op, niet die functie.
+- Waarschuwing "Je bent niet live!" na een minuut geluid tijdens stand-by (`StandbyWatch` in `src/preek_core`, met unittests).

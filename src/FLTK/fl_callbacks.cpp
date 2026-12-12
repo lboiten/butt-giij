@@ -401,7 +401,7 @@ void button_connect_cb(void)
         fl_g->window_main->label(text_buf);
     }
 
-    fl_g->button_connect->color(preek::theme_live_color()); // GIIJ: 2026-12-12 - huisstijl, was groen
+    fl_g->button_connect->color(preek::standby() ? preek::theme_standby_color() : preek::theme_live_color()); // GIIJ: 2026-12-12 - huisstijl, was groen
     fl_g->button_connect->redraw();
 
     display_info = cfg.gui.default_stream_info;
@@ -415,6 +415,9 @@ void button_connect_cb(void)
     return;
 
 not_connected:
+    if (!connected && !try_to_connect) {
+        preek::on_disconnected(); // GIIJ: 2026-12-12 - geen verbinding: stand-by vervalt, zodat een automatische start live is
+    }
     reset_stream_signal_detection_timer();
     return;
 }
@@ -955,6 +958,8 @@ void button_disconnect_cb(bool ask)
     fl_g->button_connect->color(FL_BACKGROUND_COLOR);
     fl_g->button_connect->redraw();
 
+    preek::on_disconnected(); // GIIJ: 2026-12-12 - stand-by vervalt, pas nadat het versturen gestopt is
+
     disconnect = 0;
 }
 
@@ -1303,6 +1308,10 @@ void update_song(void *user_data)
 
     if (!connected || (cfg.main.song == NULL && !preek_song)) {
         return;
+    }
+
+    if (preek::standby()) {
+        return; // GIIJ: 2026-12-12 - de titel gaat pas mee als we live gaan (knop Ga live in preek.cpp)
     }
 
     if (cfg.srv[cfg.selected_srv]->type == WEBRTC) {

@@ -7,10 +7,14 @@
 
 #include "butt.h"
 #include "FLTK/fl_callbacks.h"
+#include "FLTK/fl_funcs.h"
 #include "FLTK/flgui.h"
+#include "cfg.h"
+#include "port_audio.h"
 #include "preek_core.h"
 #include "preek_net.h"
 #include "preek_store.h"
+#include "preek_theme.h"
 #include "preek_window.h"
 
 #include <FL/Fl.H>
@@ -18,6 +22,7 @@
 #include <FL/Fl_Text_Display.H>
 #include <FL/Fl_Window.H>
 
+#include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <ctime>
@@ -28,6 +33,7 @@ namespace preek {
 namespace {
 
 const double TICK_SECONDS = 2.0;
+const double AIR_SECONDS = 0.5; // stand van de uitzending en de waarschuwing bijwerken
 const std::time_t RETRY_SECONDS = 10; // tussen twee pogingen om de titel te versturen
 
 struct Module {
@@ -44,9 +50,26 @@ struct Module {
     bool user_touched = false;  // de vrijwilliger heeft zelf iets ingevuld
     std::time_t last_attempt = 0;
     std::string status;
+    StandbyWatch watch;
 };
 
 Module m;
+
+// Wordt ook door de audiothread gelezen (zie snd_mixer_thread).
+std::atomic<bool> standby_on{false};
+
+const char *const WAIT_FOR_LIVE = "Wordt verstuurd zodra BUTT live is";
+
+// Horen de luisteraars ons?
+bool on_air()
+{
+    return connected && !standby_on;
+}
+
+void refresh_air()
+{
+    window_set_air(!connected ? Air::Off : standby_on ? Air::Standby : Air::Live);
+}
 
 std::string dirname_of(const char *path)
 {
@@ -99,7 +122,7 @@ bool title_from_fields(std::string &line, std::string &iso_out, std::string &err
 // Stuurt de titel naar de server via update_song(), in de GUI-thread.
 void send_timeout(void *)
 {
-    if (!connected || !m.queue.pending()) {
+    if (!on_air() || !m.queue.pending()) {
         return;
     }
     update_song(nullptr);
@@ -107,7 +130,7 @@ void send_timeout(void *)
 
 void trigger_send()
 {
-    if (!connected || !m.queue.pending()) {
+    if (!on_air() || !m.queue.pending()) {
         return;
     }
     std::time_t now = std::time(nullptr);
@@ -172,7 +195,7 @@ void on_agenda_reply(const Reply &r, bool automatic)
         std::string error;
         if (title_from_fields(line, iso, error)) {
             m.queue.set_title(line);
-            set_status(connected ? "Wordt verstuurd…" : "Wordt verstuurd zodra BUTT live is");
+            set_status(on_air() ? "Wordt verstuurd…" : WAIT_FOR_LIVE);
             trigger_send();
             return;
         }
@@ -259,14 +282,59 @@ void on_send()
     m.saved.spreker = clean_field(spreker);
     persist_saved();
 
-    if (connected) {
+    if (on_air()) {
         set_status("Versturen…");
         m.last_attempt = 0;
         trigger_send();
     }
     else {
-        set_status("Wordt verstuurd zodra BUTT live is");
+        set_status(WAIT_FOR_LIVE);
     }
+}
+
+// Knop Stand-by: verbinden zonder geluid, of van live terug naar stilte.
+void on_standby()
+{
+    if (standby_on) {
+        return;
+    }
+    standby_on = true;
+    if (connected) {
+        fl_g->button_connect->color(theme_standby_color());
+        fl_g->button_connect->redraw();
+        print_info("Stand-by: luisteraars horen stilte", 0);
+    }
+    else if (!try_to_connect) {
+        button_connect_cb(); // komt pas terug als er verbinding is, of als het niet lukt
+        if (!connected && !try_to_connect) {
+            standby_on = false;
+        }
+    }
+    refresh_air();
+}
+
+// Knop Ga live, en de verbindknop van BUTT zelf.
+void on_go_live()
+{
+    const bool was_standby = standby_on.exchange(false);
+    if (!connected) {
+        if (!try_to_connect) {
+            button_connect_cb();
+        }
+    }
+    else if (was_standby) {
+        fl_g->button_connect->color(theme_live_color());
+        fl_g->button_connect->redraw();
+        print_info("Live: luisteraars horen het geluid", 0);
+        // De titel is tijdens stand-by niet verstuurd; nu alsnog.
+        if (m.queue.has_title()) {
+            on_connected();
+        }
+        else if (cfg.main.song != nullptr) {
+            Fl::add_timeout(cfg.main.song_delay, &update_song);
+        }
+    }
+    refresh_air();
 }
 
 void on_window_action_fetch()
@@ -275,14 +343,19 @@ void on_window_action_fetch()
     fetch_agenda(false);
 }
 
-// Elke twee seconden: live-bolletje, opnieuw proberen na een mislukte verzending.
+// Elke twee seconden: opnieuw proberen na een mislukte verzending.
 void tick(void *)
 {
-    window_set_live(connected);
-    if (connected && m.queue.pending()) {
-        trigger_send();
-    }
+    trigger_send();
     Fl::repeat_timeout(TICK_SECONDS, tick);
+}
+
+// Elke halve seconde: stand van de uitzending, en waarschuwen bij geluid tijdens stand-by.
+void air_tick(void *)
+{
+    refresh_air();
+    window_set_warning(m.watch.update(AIR_SECONDS, standby_on, signal_detected));
+    Fl::repeat_timeout(AIR_SECONDS, air_tick);
 }
 
 } // namespace
@@ -317,7 +390,7 @@ void init(const char *cfg_path, Fl_Window *main_window)
         std::string iso = m.saved.datum;
         std::string line = format_song_title(m.saved.titel, m.saved.spreker, m.saved.serie, iso);
         m.queue.set_title(line);
-        set_status("Wordt verstuurd zodra BUTT live is");
+        set_status(WAIT_FOR_LIVE);
     }
     else {
         // Nieuwe dag: beginnen bij de agenda.
@@ -333,6 +406,7 @@ void init(const char *cfg_path, Fl_Window *main_window)
     fetch_lists();
 
     Fl::add_timeout(TICK_SECONDS, tick);
+    Fl::add_timeout(AIR_SECONDS, air_tick);
 }
 
 void attach_main_window(Fl_Window *main_window)
@@ -354,6 +428,11 @@ void attach_main_window(Fl_Window *main_window)
     WindowActions actions;
     actions.fetch_agenda = on_window_action_fetch;
     actions.send = on_send;
+    actions.standby = on_standby;
+    actions.go_live = on_go_live;
+    // Alleen een klik op de verbindknop heft stand-by op. Niet via button_connect_cb(): die wordt ook
+    // door het automatisch starten aangeroepen, en dat mag stand-by niet doorbreken.
+    fl_g->button_connect->callback([](Fl_Widget *, void *) { on_go_live(); });
     main_window->begin();
     panel_create((main_window->w() - panel_width()) / 2, y0, actions);
     main_window->end();
@@ -388,12 +467,30 @@ void song_result(int ret)
 
 void on_connected()
 {
+    refresh_air();
+    if (standby_on) {
+        print_info("Stand-by: verbonden, luisteraars horen stilte", 0);
+    }
     m.queue.on_connected();
-    if (m.queue.pending()) {
+    if (m.queue.pending() && standby_on) {
+        set_status(WAIT_FOR_LIVE);
+    }
+    else if (m.queue.pending()) {
         set_status("Wordt verstuurd…");
         m.last_attempt = 0;
         trigger_send();
     }
+}
+
+void on_disconnected()
+{
+    standby_on = false;
+    refresh_air();
+}
+
+bool standby()
+{
+    return standby_on;
 }
 
 } // namespace preek

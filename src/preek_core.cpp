@@ -394,6 +394,28 @@ std::vector<std::string> series_choices(const std::vector<std::string> &names)
     return out;
 }
 
+bool StandbyWatch::update(double dt, bool standby, bool sound)
+{
+    if (!standby) {
+        sound_for_ = 0;
+        quiet_for_ = 0;
+        return false;
+    }
+    if (sound) {
+        quiet_for_ = 0;
+        sound_for_ += dt;
+    }
+    else if (sound_for_ > 0) {
+        quiet_for_ += dt;
+        sound_for_ += dt;
+        if (quiet_for_ >= GAP_SECONDS) {
+            sound_for_ = 0;
+            quiet_for_ = 0;
+        }
+    }
+    return sound_for_ >= WARN_SECONDS;
+}
+
 void TitleQueue::set_title(const std::string &line)
 {
     title_ = line;

@@ -18,6 +18,8 @@ namespace preek {
 struct WindowActions {
     std::function<void()> fetch_agenda; // knop Ophalen uit agenda
     std::function<void()> send;         // knop Versturen
+    std::function<void()> standby;      // knop Stand-by
+    std::function<void()> go_live;      // knop Ga live
 };
 
 // Breedte en hoogte van het paneel in pixels.
@@ -41,8 +43,12 @@ void window_set_lists(const std::vector<std::string> &series,
 // Statusregel onder de knoppen, in gewone taal.
 void window_set_status(const std::string &text);
 
-// Oranje bolletje als BUTT uitzendt, grijs als niet.
-void window_set_live(bool live);
+// De drie standen van de uitzending: bolletje in de kopbalk en de twee knoppen eronder.
+enum class Air { Off, Standby, Live };
+void window_set_air(Air air);
+
+// Kopbalk oranje met "Je bent niet live!": er is al een tijd geluid tijdens stand-by.
+void window_set_warning(bool on);
 
 // Knoppen aan- of uitzetten (tijdens het ophalen uit de agenda).
 void window_set_busy(bool busy);

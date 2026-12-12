@@ -28,9 +28,26 @@ De zip werkt op Macs met Apple-chip (M1 en nieuwer).
 - **Serie** en **Spreker**: kies uit de lijst, of typ zelf. De voorganger staat bovenaan.
 - **Versturen**: stuurt de gegevens naar de server. Pas dan gaan ze mee. Tijdens het typen gebeurt niets.
 - De **statusregel** onder de knop zegt wat er gebeurt, bijvoorbeeld "Verstuurd om 10:02".
-- Het bolletje rechtsboven in het paneel is **oranje** als BUTT uitzendt en **grijs** als niet.
+- Het bolletje rechtsboven in het paneel is **oranje** als BUTT uitzendt, **licht oranje** bij stand-by en **grijs** als er geen verbinding is.
 
 Alles werkt ook met het toetsenbord: Tab gaat van veld naar veld, Enter bij de titel verstuurt.
+
+## Stand-by en live
+
+Met de twee knoppen bovenaan het paneel kies je wat de luisteraars horen:
+
+- **Stand-by**: BUTT is verbonden met de server, maar luisteraars horen stilte. De meters tonen wel het echte geluid, zodat je de microfoons kunt controleren.
+- **Ga live**: luisteraars horen het geluid. De preektitel gaat pas nu mee. De ronde verbindknop van BUTT doet hetzelfde.
+- **Naar stand-by**: terug van live naar stilte, zonder de verbinding te verbreken.
+
+Goed om te weten:
+
+- Stand-by is nooit verplicht. Automatisch starten gaat altijd direct **live**. Wil je eerst stand-by, klik daar dan op vóórdat er geluid is. Wie stand-by kiest, moet zelf op **Ga live** klikken.
+- Is er een minuut geluid terwijl je op stand-by staat, dan wordt de kopbalk oranje met **"Je bent niet live!"**.
+- Automatisch stoppen bij stilte telt niet tijdens stand-by. Eenmaal live werkt het weer.
+- Een opname in BUTT bevat ook tijdens stand-by het echte geluid.
+- Na een storing verbindt BUTT opnieuw in dezelfde stand. Na de stopknop of een herstart vervalt stand-by.
+- Voor de server is stand-by al een verbinding. De website kan dus "live" tonen, en een opname op de server bevat dan de stilte.
 
 ## Als het misgaat
 

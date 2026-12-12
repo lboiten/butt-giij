@@ -53,7 +53,7 @@ int main()
                             {"Ewoud Holsappel", "Desiree Onvlee"});
     preek::window_set_fields("13-12-2026", "Advent", "Ik ben bij je!", "Ewoud Holsappel");
     preek::window_set_status("Verstuurd om 10:02");
-    preek::window_set_live(true);
+    preek::window_set_air(preek::Air::Standby);
     win->show();
 
     if (const char *out = std::getenv("PREEK_SNAPSHOT")) {

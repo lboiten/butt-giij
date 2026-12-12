@@ -235,6 +235,30 @@ static void test_queue()
     CHECK(!q.pending());
 }
 
+static void test_standby_watch()
+{
+    auto run = [](StandbyWatch &w, double seconds, bool standby, bool sound) {
+        bool r = false;
+        for (double t = 0; t < seconds; t += 0.5) {
+            r = w.update(0.5, standby, sound);
+        }
+        return r;
+    };
+    StandbyWatch w;
+    CHECK(!run(w, 300, true, false));  // stilte: nooit waarschuwen
+    CHECK(!run(w, 59, true, true));    // nog net niet
+    CHECK(run(w, 2, true, true));      // een minuut geluid: waarschuwen
+    CHECK(run(w, 10, true, false));    // spreekpauze: blijft staan
+    CHECK(!run(w, 15, true, false));   // lange stilte: weg
+    CHECK(!run(w, 30, true, true));    // en opnieuw beginnen
+    CHECK(run(w, 40, true, true));
+    CHECK(!run(w, 1, false, true));    // live: geen waarschuwing
+    CHECK(!run(w, 30, true, true));    // terug naar stand-by begint op nul
+    StandbyWatch kort;
+    CHECK(!run(kort, 5, true, true));  // een tik op de microfoon
+    CHECK(!run(kort, 300, true, false));
+}
+
 static void test_clock_and_today()
 {
     std::string t = today_iso(1700000000);
@@ -252,6 +276,7 @@ int main()
     test_html_unescape();
     test_choices();
     test_queue();
+    test_standby_watch();
     test_clock_and_today();
 
     std::printf("%d checks, %d failures\n", checks, failures);
