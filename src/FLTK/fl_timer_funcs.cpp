@@ -361,34 +361,17 @@ void display_info_timer(void *reset)
     Fl::repeat_timeout(0.2, &display_info_timer);
 }
 
+// GIIJ: 2026-12-12 - huisstijl: de naam van de kerk in plaats van wisselende reclame
 void rotate_sponsor_logo_timer(void *)
 {
-    static int current_logo = rand() % 2;
-    static Fl_Image *sponsor_logo = NULL;
-
-    if (sponsor_logo != NULL) {
-        delete sponsor_logo;
-    }
-
-    if (current_logo == 0) {
-        sponsor_logo = new Fl_RGB_Image(radio_co_logo, 124, 61, 4, 0);
-        fl_g->sponsor_logo->callback([](Fl_Widget *w, void *u) {
-            fl_open_uri("https://radio.co/?utm_source=butt&utm_medium=app");
-        });
-        current_logo = 1;
-    }
-    else if (current_logo == 1) {
-        sponsor_logo = new Fl_RGB_Image(live365_logo, 124, 61, 4, 0);
-        fl_g->sponsor_logo->callback([](Fl_Widget *w, void *u) {
-            fl_open_uri("https://live365.com/broadcaster/radio-broadcasting?utm_source=butt&utm_medium=click&utm_campaign=onestopshop");
-        });
-        current_logo = 0;
-    }
-
-    fl_g->sponsor_logo->image(sponsor_logo);
+    fl_g->sponsor_logo->image(NULL);
+    fl_g->sponsor_logo->label("Geloof in\nIJsselstein");
+    fl_g->sponsor_logo->labelfont(FL_HELVETICA_BOLD);
+    fl_g->sponsor_logo->labelsize(17);
+    fl_g->sponsor_logo->labelcolor((Fl_Color)cfg.main.txt_color);
+    fl_g->sponsor_logo->align(FL_ALIGN_RIGHT | FL_ALIGN_INSIDE);
+    fl_g->sponsor_logo->clear_visible_focus();
     fl_g->sponsor_logo->redraw();
-
-    Fl::repeat_timeout(10, &rotate_sponsor_logo_timer);
 }
 
 void display_rotate_timer(void *)

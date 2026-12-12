@@ -7,6 +7,8 @@
 #include <curl/curl.h>
 #include <FL/Fl.H>
 
+#include <deque>
+#include <mutex>
 #include <thread>
 
 namespace preek {
@@ -32,14 +34,42 @@ struct Handoff {
     Reply reply;
 };
 
-// Draait in de GUI-thread (via Fl::awake).
-void deliver(void *data)
+// Antwoorden van de netwerkthreads, opgehaald door de GUI-thread (poll).
+// Bewust niet via Fl::awake(): dat maakt zijn interne slot pas bij het eerste gebruik aan,
+// en als drie threads dat bij het opstarten tegelijk doen, crasht BUTT (2026-12-12).
+struct Inbox {
+    std::mutex lock;
+    std::deque<Handoff *> ready;
+};
+
+// Wordt nooit opgeruimd: een thread kan nog bezig zijn als BUTT stopt.
+Inbox &inbox()
 {
-    Handoff *h = static_cast<Handoff *>(data);
-    if (h->done) {
-        h->done(h->reply);
+    static Inbox *box = new Inbox();
+    return *box;
+}
+
+const double POLL_SECONDS = 0.1;
+int in_flight = 0; // alleen gebruikt in de GUI-thread
+
+// Draait in de GUI-thread zolang er aanvragen lopen.
+void poll(void *)
+{
+    std::deque<Handoff *> ready;
+    {
+        std::lock_guard<std::mutex> guard(inbox().lock);
+        ready.swap(inbox().ready);
     }
-    delete h;
+    in_flight -= static_cast<int>(ready.size());
+    if (in_flight > 0) {
+        Fl::repeat_timeout(POLL_SECONDS, poll);
+    }
+    for (Handoff *h : ready) {
+        if (h->done) {
+            h->done(h->reply);
+        }
+        delete h;
+    }
 }
 
 void run_request(std::string url, Kind kind, std::string iso_date, std::function<void(const Reply &)> done)
@@ -69,8 +99,9 @@ void run_request(std::string url, Kind kind, std::string iso_date, std::function
         h->reply.ok = (res == CURLE_OK && http == 200);
     }
 
-    // Terug naar de GUI-thread. Fl::awake is thread-safe.
-    Fl::awake(deliver, h);
+    // Terug naar de GUI-thread
+    std::lock_guard<std::mutex> guard(inbox().lock);
+    inbox().ready.push_back(h);
 }
 
 } // namespace
@@ -97,6 +128,9 @@ void fetch_async(const std::string &url, Kind kind, const std::string &iso_date,
 {
     // Eigen thread per aanvraag: er zijn er maar drie per keer, en de thread is
     // na het antwoord klaar.
+    if (in_flight++ == 0) {
+        Fl::add_timeout(POLL_SECONDS, poll);
+    }
     std::thread(run_request, url, kind, iso_date, std::move(done)).detach();
 }
 

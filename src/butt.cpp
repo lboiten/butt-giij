@@ -74,6 +74,7 @@
 
 #include "port_midi.h"
 #include "preek.h" // GIIJ: 2026-12-10 - venster Preekgegevens
+#include "preek_theme.h" // GIIJ: 2026-12-12
 
 int g_print_debug_info = 0;
 
@@ -763,8 +764,10 @@ int main(int argc, char *argv[])
     fl_g->window_main->xclass("butt_FLTK");
 
     DEBUG_LOG("Showing GUI");
+    preek::theme_apply(fl_g); // GIIJ: 2026-12-12 - huisstijl voor alle vensters
     preek::attach_main_window(fl_g->window_main); // GIIJ: 2026-12-10 - paneel Preekgegevens in het hoofdvenster
     fl_g->window_main->show();
+    preek::theme_colors(); // GIIJ: 2026-12-12 - show() kan systeemkleuren terugzetten
     preek::init(cfg_path, fl_g->window_main);     // GIIJ: 2026-12-10 - Preekgegevens starten
     fl_font(fl_font(), 10);
 

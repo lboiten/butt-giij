@@ -27,7 +27,7 @@ butt_SOURCES = butt.cpp butt.h cfg.cpp cfg.h icecast.cpp icecast.h lame_encode.c
 			   FLTK/fl_timer_funcs.cpp FLTK/fl_timer_funcs.h aac_encode.cpp aac_encode.h \
 			   FLTK/Fl_LED.cpp FLTK/Fl_LED.h FLTK/FL/Fl_My_Invisible_Box.H \
 			   preek.cpp preek.h preek_core.cpp preek_core.h preek_net.cpp preek_net.h \
-			   preek_store.cpp preek_store.h preek_window.cpp preek_window.h preek_logo.xpm \
+			   preek_store.cpp preek_store.h preek_style.h preek_theme.cpp preek_theme.h preek_window.cpp preek_window.h preek_logo.xpm \
 			   third_party/nlohmann/json.hpp 
 if WITH_RADIOCO
 nodist_butt_SOURCES = radioco.cpp radioco.h oauth.cpp oauth.h 

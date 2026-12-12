@@ -59,3 +59,11 @@ Zie README-GIIJ.md en de sectie "Testresultaten" in de oplevering. Wat wel en ni
 - Lettertypen: Archivo Regular (statisch) in plaats van het variabele lettertype; op de Mac geladen via CoreText. Tekstgrootte 21 pixels op Windows, 16 punten op de Mac (even groot).
 - Eigen icoon (`icons/giij/`, getekend met `make_icon.py`): oranje microfoon met een kruis als standaard en witte golven op een donker vlak. Voor `butt.exe` (via `src/resource.rc`) en de Mac-app.
 - Windows-build: FLTK 1.3.9 en PortMidi worden uit de bron gebouwd (`scripts/install-deps-windows.sh`); ze staan niet meer in MSYS2.
+
+## 2026-12-12: heel BUTT in de huisstijl, crash bij het opstarten opgelost
+
+- Alle vensters (hoofdvenster, instellingen, mixer, codec, server toevoegen) in de huisstijl: Archivo, oranje accenten, pilknoppen, velden met ronde hoeken. Nieuw: `src/preek_theme.cpp/.h` en `src/preek_style.h` (gedeelde kleuren en tekenhulpen). Het thema vervangt de kleuren, lettertypen en randen van FLTK op één plek; de schermen zelf zijn niet herbouwd.
+- De verbindknop is oranje in plaats van groen als BUTT uitzendt (`src/FLTK/fl_callbacks.cpp`). De VU-meter houdt groen, geel en rood.
+- In het display staat "Geloof in IJsselstein" in plaats van de wisselende reclame (`src/FLTK/fl_timer_funcs.cpp`). De vermelding van Daniel Nöthen in het log en het tabblad Donate blijven staan.
+- `src/FLTK/FL/Fl_My_Value_Slider.H`: het invoervenstertje van een schuif heeft de gewone achtergrond.
+- Opgelost: BUTT kon bij het opstarten crashen als de website snel een fout gaf. Drie netwerkthreads gebruikten tegelijk `Fl::awake()`, dat zijn slot pas bij het eerste gebruik aanmaakt. `src/preek_net.cpp` gebruikt nu een eigen wachtrij die de GUI-thread uitleest.

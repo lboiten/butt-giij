@@ -183,7 +183,7 @@ class Fl_My_Value_Slider : public Fl_Slider {
         window_value->set_modal();
         window_value->label(label());
         // window_value->border(0);
-        window_value->color(fl_darker(window_value->color()));
+        // GIIJ: 2026-12-12 - huisstijl: gewone achtergrond in plaats van donkerder grijs
 
         /*    Fl_Box *title = new Fl_Box(0, 5, window_width, 10);
             title->label(label());

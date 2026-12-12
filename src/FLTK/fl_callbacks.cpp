@@ -63,6 +63,7 @@
 #include "url.h"
 #include "atom.h"
 #include "../preek.h" // GIIJ: 2026-12-10 - venster Preekgegevens
+#include "../preek_theme.h" // GIIJ: 2026-12-12
 #ifdef WITH_RADIOCO
 #include "radioco.h"
 #include "oauth.h"
@@ -400,7 +401,7 @@ void button_connect_cb(void)
         fl_g->window_main->label(text_buf);
     }
 
-    fl_g->button_connect->color(fl_rgb_color(12, 179, 0));
+    fl_g->button_connect->color(preek::theme_live_color()); // GIIJ: 2026-12-12 - huisstijl, was groen
     fl_g->button_connect->redraw();
 
     display_info = cfg.gui.default_stream_info;

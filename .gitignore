@@ -6,3 +6,4 @@ dist/
 .deps/
 .libs/
 autom4te.cache/
+.DS_Store
