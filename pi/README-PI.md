@@ -16,15 +16,18 @@ De Pi vervangt de kerkcomputer. Hij staat in het rack, zonder scherm, en zendt u
    - een gebruiker met wachtwoord
    - **SSH aan**
 2. Steek de kaart in de Pi, sluit de netwerkkabel en de USB-kabel van het mengpaneel aan en zet de Pi aan.
-3. Kopieer `butt-giij-<versie>-pi.tar.gz` naar de Pi (te vinden bij de GitHub-build "pi-build"). Vanaf een computer in hetzelfde netwerk:
+3. Log vanaf een computer in hetzelfde netwerk in op de Pi:
 
-        scp butt-giij-<versie>-pi.tar.gz <gebruiker>@uitzending.local:
+        ssh <gebruiker>@uitzending.local
 
-4. Log in met `ssh <gebruiker>@uitzending.local`, pak uit en installeer:
+4. Download de nieuwste versie en installeer:
 
-        tar xzf butt-giij-<versie>-pi.tar.gz
-        cd butt-giij-<versie>-pi
+        wget https://github.com/lboiten/butt-giij/releases/latest/download/butt-giij-pi.tar.gz
+        tar xzf butt-giij-pi.tar.gz
+        cd butt-giij-*-pi
         sudo bash pi/install.sh --pin 1234
+
+   (Geen internet op de Pi? Download `butt-giij-pi.tar.gz` op een computer bij [Releases](https://github.com/lboiten/butt-giij/releases) en kopieer het met `scp butt-giij-pi.tar.gz <gebruiker>@uitzending.local:`.)
 
    Kies zelf een pincode van 4 tot 8 cijfers. Heb je het instellingenbestand van de oude kerkcomputer (`butt.cfg`, meestal in de map van BUTT), voeg dan `--config butt.cfg` toe. De server staat er dan meteen goed in.
 
