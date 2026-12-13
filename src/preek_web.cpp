@@ -32,6 +32,7 @@ void web_start(int, const std::string &) {}
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/time.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #if defined(__APPLE__)
@@ -64,6 +65,7 @@ namespace {
 using nlohmann::json;
 
 const int MAX_BODY = 64 * 1024;
+const int MAX_QR_BODY = 6 * 1024 * 1024; // foto van een QR-code (base64), alleen voor /api/wg/qr
 const int MAX_CLIENTS = 16;
 const int MAX_FAILS = 5;
 const int LOCK_SECONDS = 60;
@@ -354,7 +356,7 @@ bool read_request(int fd, Request &req)
             }
         }
     }
-    if (length < 0 || length > MAX_BODY) {
+    if (length < 0 || length > (req.path == "/api/wg/qr" ? MAX_QR_BODY : MAX_BODY)) {
         return false;
     }
     req.body = data.substr(header_end + 4);
@@ -491,7 +493,7 @@ Response wg_get()
     if (!r["available"]) {
         return json_reply(200, r);
     }
-    json key, show, status;
+    json key = json::object(), show = json::object(), status = json::object(); // ook als het hulpprogramma niets teruggeeft
     wg_run("pubkey", key);
     wg_run("show", show);
     wg_run("status", status);
@@ -511,6 +513,164 @@ Response wg_get()
     return json_reply(200, r);
 }
 
+// Geheimen uit een gescande QR-code: blijven in BUTT (nooit terug naar de telefoon) tot "Tunnel opslaan".
+struct {
+    std::string private_key;
+    std::string psk;
+    std::time_t when = 0;
+} qr_secrets;
+const int QR_SECRET_SECONDS = 15 * 60;
+
+bool wg_key_ok(const std::string &k)
+{
+    if (k.size() != 44 || k[43] != '=') {
+        return false;
+    }
+    for (size_t i = 0; i < 43; ++i) {
+        char c = k[i];
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '+' || c == '/')) {
+            return false;
+        }
+    }
+    return std::string("AEIMQUYcgkosw480").find(k[42]) != std::string::npos;
+}
+
+// Leest een WireGuard-configuratie (zoals in een QR-code van de server of van wg-quick).
+bool parse_wg_config(const std::string &text, json &fields, std::string &priv, std::string &psk)
+{
+    std::istringstream in(text);
+    std::string line, section;
+    bool any = false;
+    while (std::getline(in, line)) {
+        size_t hash = line.find('#');
+        if (hash != std::string::npos) {
+            line.erase(hash);
+        }
+        line = trim_ws(line);
+        if (line.empty()) {
+            continue;
+        }
+        if (line.front() == '[') {
+            section = lower(line);
+            if (section == "[peer]" && fields.contains("peer_public_key")) {
+                break; // alleen de eerste peer (de server)
+            }
+            continue;
+        }
+        size_t eq = line.find('=');
+        if (eq == std::string::npos) {
+            continue;
+        }
+        std::string key = lower(trim_ws(line.substr(0, eq)));
+        std::string val = trim_ws(line.substr(eq + 1));
+        if (!wg_value_ok(val)) {
+            continue;
+        }
+        if (section == "[interface]") {
+            if (key == "address") {
+                fields["address"] = val;
+                any = true;
+            }
+            else if (key == "privatekey" && wg_key_ok(val)) {
+                priv = val;
+                any = true;
+            }
+        }
+        else if (section == "[peer]") {
+            if (key == "publickey") {
+                fields["peer_public_key"] = val;
+                any = true;
+            }
+            else if (key == "presharedkey" && wg_key_ok(val)) {
+                psk = val;
+            }
+            else if (key == "endpoint") {
+                fields["endpoint"] = val;
+            }
+            else if (key == "allowedips") {
+                fields["allowed_ips"] = val;
+            }
+            else if (key == "persistentkeepalive") {
+                fields["keepalive"] = std::atoi(val.c_str());
+            }
+        }
+    }
+    return any;
+}
+
+// Foto met een QR-code: de Pi leest hem met zbarimg (pakket zbar-tools) en vult de velden in.
+Response wg_qr(const json &body)
+{
+    if (wg_helper().empty()) {
+        return error_reply(409, "WireGuard is op dit apparaat niet beschikbaar.");
+    }
+    std::string b64 = body.value("image", std::string());
+    size_t comma = b64.find(',');
+    if (b64.rfind("data:", 0) == 0 && comma != std::string::npos) {
+        b64.erase(0, comma + 1);
+    }
+    if (b64.empty() || b64.size() > static_cast<size_t>(MAX_QR_BODY)) {
+        return error_reply(400, "Geen foto ontvangen.");
+    }
+    std::string img(b64.size() / 4 * 3 + 3, '\0');
+    int n = EVP_DecodeBlock(reinterpret_cast<unsigned char *>(&img[0]), reinterpret_cast<const unsigned char *>(b64.data()),
+                            static_cast<int>(b64.size()));
+    if (n < 8) {
+        return error_reply(400, "De foto is niet goed aangekomen.");
+    }
+    img.resize(static_cast<size_t>(n));
+    bool jpeg = static_cast<unsigned char>(img[0]) == 0xFF && static_cast<unsigned char>(img[1]) == 0xD8;
+    bool png = img.compare(0, 8, "\x89PNG\r\n\x1a\n") == 0;
+    if (!jpeg && !png) {
+        return error_reply(400, "Gebruik een foto (JPEG of PNG).");
+    }
+    std::string tmp = g_state_dir + (png ? "/wg-qr.png" : "/wg-qr.jpg");
+    if (tmp.find('\'') != std::string::npos) {
+        return error_reply(503, "Map met instellingen heeft een ongeldige naam.");
+    }
+    {
+        int fd = open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
+        if (fd < 0) {
+            return error_reply(503, "Kon de foto niet opslaan.");
+        }
+        send_all_file(fd, img);
+        close(fd);
+    }
+    const char *z = std::getenv("GIIJ_ZBARIMG");
+    std::string cmd = std::string(z != nullptr ? z : "zbarimg") + " --raw -q -Sdisable -Sqrcode.enable '" + tmp + "' 2>/dev/null";
+    std::string text;
+    int rc = -1;
+    if (FILE *f = popen(cmd.c_str(), "r")) {
+        char buf[1024];
+        size_t got;
+        while ((got = std::fread(buf, 1, sizeof(buf), f)) > 0 && text.size() < 8192) {
+            text.append(buf, got);
+        }
+        rc = pclose(f);
+    }
+    std::remove(tmp.c_str());
+    if (rc != -1 && WIFEXITED(rc) && WEXITSTATUS(rc) == 127) {
+        return error_reply(503, "De QR-lezer ontbreekt op de Pi (installeer zbar-tools).");
+    }
+    if (text.empty()) {
+        return error_reply(422, "Geen QR-code gevonden. Zorg dat de hele code scherp en recht in beeld is.");
+    }
+    json fields = json::object();
+    std::string priv, psk;
+    if (!parse_wg_config(text, fields, priv, psk)) {
+        return error_reply(422, "Dit is geen WireGuard-QR-code.");
+    }
+    {
+        std::lock_guard<std::mutex> lock(wg_mutex);
+        qr_secrets.private_key = priv;
+        qr_secrets.psk = psk;
+        qr_secrets.when = std::time(nullptr);
+    }
+    fields["has_private_key"] = !priv.empty();
+    fields["has_psk"] = !psk.empty();
+    return json_reply(200, fields);
+}
+
 Response wg_apply(const json &body)
 {
     std::lock_guard<std::mutex> lock(wg_mutex);
@@ -527,6 +687,19 @@ Response wg_apply(const json &body)
         lines += std::string(k) + "=" + v + "\n";
     }
     lines += "keepalive=" + std::to_string(body.value("keepalive", 25)) + "\n";
+    bool used_qr = false;
+    if (body.value("use_qr", false)) {
+        if (std::time(nullptr) - qr_secrets.when > QR_SECRET_SECONDS) {
+            return error_reply(409, "De gescande QR-code is verlopen. Scan hem opnieuw.");
+        }
+        if (!qr_secrets.private_key.empty()) {
+            lines += "private_key=" + qr_secrets.private_key + "\n";
+        }
+        if (!qr_secrets.psk.empty() && body.value("psk", std::string()).empty()) {
+            lines += "psk=" + qr_secrets.psk + "\n";
+        }
+        used_qr = true;
+    }
 
     // Via een bestand dat alleen BUTT kan lezen (de preshared key kan erin staan); daarna weg.
     std::string tmp = g_state_dir + "/wg-request.tmp";
@@ -541,11 +714,16 @@ Response wg_apply(const json &body)
         send_all_file(fd, lines);
         close(fd);
     }
-    json out;
+    json out = json::object();
     bool ok = wg_run("apply < '" + tmp + "'", out);
     std::remove(tmp.c_str());
     if (!ok || out.value("ok", std::string()) != "1") {
         return error_reply(409, out.value("error", std::string("Tunnel instellen mislukt.")));
+    }
+    if (used_qr) {
+        qr_secrets.private_key.clear();
+        qr_secrets.psk.clear();
+        qr_secrets.when = 0;
     }
     return json_reply(200, {{"ok", true}});
 }
@@ -685,6 +863,9 @@ Response handle(const Request &req)
             return error_reply(409, "Zet de uitzending eerst uit. De tunnel wordt opnieuw opgebouwd.");
         }
         return wg_apply(body);
+    }
+    if (req.path == "/api/wg/qr" && req.method == "POST") {
+        return wg_qr(body);
     }
 
     bool ok = false;

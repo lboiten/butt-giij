@@ -27,7 +27,7 @@ jobs:
               build-essential autoconf automake libtool pkg-config gettext autopoint \
               libfltk1.3-dev portaudio19-dev libportmidi-dev libmp3lame-dev libvorbis-dev libogg-dev \
               libopus-dev libflac-dev libsamplerate0-dev libcurl4-openssl-dev libssl-dev libdbus-1-dev libx11-dev \
-              xvfb xauth fonts-dejavu-core curl ca-certificates python3
+              xvfb xauth fonts-dejavu-core curl ca-certificates python3 zbar-tools qrencode
             bash scripts/run-tests.sh
             for f in pi/install.sh pi/giij-wg pi/vps-wireguard.sh; do bash -n "$f"; done
             autoreconf -fi >/dev/null

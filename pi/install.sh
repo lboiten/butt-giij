@@ -47,7 +47,7 @@ apt-get install -y -q --no-install-recommends \
     build-essential autoconf automake libtool pkg-config gettext autopoint \
     libfltk1.3-dev libportaudio2 portaudio19-dev libportmidi-dev libmp3lame-dev libvorbis-dev libogg-dev \
     libopus-dev libflac-dev libsamplerate0-dev libcurl4-openssl-dev libssl-dev libdbus-1-dev libx11-dev \
-    xvfb xauth fonts-dejavu-core alsa-utils wireguard-tools avahi-daemon sudo
+    xvfb xauth fonts-dejavu-core alsa-utils wireguard-tools zbar-tools avahi-daemon sudo
 
 echo "== 2/6 BUTT bouwen (duurt op een Pi 4 een paar minuten)"
 BUILD="$(mktemp -d /tmp/butt-giij-build.XXXXXX)"

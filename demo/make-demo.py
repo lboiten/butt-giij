@@ -139,7 +139,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 window.fetch = async (path, opt) => {
   await wait(60);
-  const body = opt && opt.body ? JSON.parse(opt.body) : {};
+  const post = !!(opt && opt.method === "POST"), body = post && opt.body ? JSON.parse(opt.body) : {};
   if (now() < S.restartUntil) throw new TypeError("demo: Pi start opnieuw");
   if (path === "/api/auth") return reply(200, { pin_set: true });
   if (path === "/api/login") {
@@ -165,7 +165,7 @@ window.fetch = async (path, opt) => {
     setTimeout(() => { Object.assign(S.sermon, SAMPLE, { busy: false, status: "Uit de agenda ingevuld." }); }, 900);
     return reply(200, { ok: true });
   }
-  if (path === "/api/settings" && !opt) return reply(200, Object.assign({ connected: connected() || !!S.connectAt }, S.cfg));
+  if (path === "/api/settings" && !post) return reply(200, Object.assign({ connected: connected() || !!S.connectAt }, S.cfg));
   if (path === "/api/settings") {
     if (connected() || S.connectAt) return reply(409, { error: "Zet de uitzending eerst uit. Opslaan start het programma opnieuw." });
     if (!body.server.address) return reply(409, { error: "Vul het adres van de server in (zonder spaties)." });
@@ -176,7 +176,7 @@ window.fetch = async (path, opt) => {
     S.restartUntil = now() + 3;
     return reply(200, { ok: true });
   }
-  if (path === "/api/wg" && !opt) {
+  if (path === "/api/wg" && !post) {
     const age = S.wg.enabled ? Math.floor(now()) % 30 + 2 : -1;
     return reply(200, Object.assign({}, S.wg, { handshake_age: age, active: S.wg.enabled }));
   }
@@ -189,6 +189,11 @@ window.fetch = async (path, opt) => {
                           endpoint: body.endpoint, allowed_ips: body.allowed_ips, keepalive: body.keepalive });
     if (body.psk === "-") S.wg.has_psk = false; else if (body.psk) S.wg.has_psk = true;
     return reply(200, { ok: true });
+  }
+  if (path === "/api/wg/qr") {
+    await wait(900); // in de demo levert elke foto dezelfde voorbeeldcode op
+    return reply(200, { address: "10.8.0.2/24", peer_public_key: "Zr4u1Kx9vN2pQ8wE5tY7iO3aS6dF0gH4jL1zX9cV2bM=",
+                        endpoint: "stream.voorbeeld.nl:51820", allowed_ips: "10.8.0.1/32", keepalive: 25, has_private_key: false, has_psk: false });
   }
   if (path === "/api/pin/change") {
     if (body.old !== "1234") return reply(401, { error: "De huidige pincode klopt niet." });

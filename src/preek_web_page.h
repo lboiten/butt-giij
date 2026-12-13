@@ -83,6 +83,9 @@ input[type=checkbox] { width:auto; margin-right:8px; transform:scale(1.3); }
 .log { max-height:260px; overflow:auto; background:#FAFAFA; border:1px solid var(--line); border-radius:4px; padding:8px; }
 .hint { color:var(--muted); font-size:14px; margin-top:4px; }
 .opt { font-size:13px; }
+.qrbox { margin:12px 0 4px; padding:12px; border:1px dashed var(--line2); border-radius:4px; }
+.qrbox .btn { display:block; width:100%; text-align:center; margin:0 0 6px; color:var(--dark); }
+#wgScanStatus.ok { color:var(--dark); font-weight:bold; }
 .combo { display:flex; gap:6px; }
 .combo input { flex:1; }
 .pickbtn { flex:0 0 48px; font-size:20px; border:1px solid var(--line2); border-radius:4px; background:#fff; color:var(--dark); cursor:pointer; }
@@ -246,6 +249,12 @@ details summary { cursor:pointer; font: 18px ArchivoBlack, Archivo, sans-serif; 
       <div><span class="dot" id="wgDot"></span><span id="wgState">Onbekend</span></div>
       <label>Publieke sleutel van deze Pi (geef deze aan de beheerder van de server)</label>
       <div class="key mono" id="wgPub"></div>
+      <div class="qrbox">
+        <label class="btn" id="wgScanBtn" for="wgScan">QR-code van de server scannen</label>
+        <input type="file" id="wgScan" accept="image/*" class="hidden">
+        <div class="hint">Maak een foto van de QR-code die de beheerder van de server je laat zien, of kies een schermafbeelding ervan. De velden hieronder worden dan ingevuld.</div>
+        <div class="status" id="wgScanStatus"></div>
+      </div>
       <div class="check"><input type="checkbox" id="wgOn"><label for="wgOn" style="margin:0;color:inherit">Tunnel gebruiken</label></div>
       <label for="wgAddr">Tunneladres van deze Pi</label><input id="wgAddr" placeholder="10.8.0.2/24" autocomplete="off">
       <label for="wgPeer">Publieke sleutel van de server</label><input id="wgPeer" autocomplete="off">
@@ -509,12 +518,49 @@ async function loadWg() {
   $("wgState").textContent = !w.enabled ? "Tunnel staat uit" : !w.active ? "Tunnel is niet actief"
     : fresh ? "Tunnel werkt (laatste contact " + w.handshake_age + " s geleden)" : "Tunnel actief, maar geen contact met de server";
 }
+let qrPending = false;
+// Foto verkleinen (QR-code blijft leesbaar) zodat hij snel naar de Pi gaat.
+function shrinkPhoto(file) {
+  return new Promise((ok, fail) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.92));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error("Deze foto kan de telefoon niet openen. Probeer een gewone foto of schermafbeelding.")); };
+    img.src = url;
+  });
+}
+$("wgScan").onchange = async () => {
+  const f = $("wgScan").files[0], out = $("wgScanStatus");
+  $("wgScan").value = "";
+  if (!f) return;
+  out.className = "status"; out.textContent = "QR-code lezen…";
+  try {
+    const q = await api("/api/wg/qr", { image: await shrinkPhoto(f) });
+    if (q.address) $("wgAddr").value = q.address;
+    if (q.peer_public_key) $("wgPeer").value = q.peer_public_key;
+    if (q.endpoint) $("wgEnd").value = q.endpoint;
+    if (q.allowed_ips) $("wgAllowed").value = q.allowed_ips;
+    if (q.keepalive) $("wgKeep").value = q.keepalive;
+    $("wgOn").checked = true; qrPending = true;
+    out.className = "status ok";
+    out.textContent = "Ingevuld uit de QR-code. Controleer de velden en tik op Tunnel opslaan."
+      + (q.has_private_key ? " De Pi neemt ook de geheime sleutel uit de QR-code over; de publieke sleutel hierboven verandert dan." : "")
+      + (q.has_psk ? " De preshared key komt ook uit de QR-code." : "");
+    $("wgSave").scrollIntoView({ block: "center", behavior: "smooth" });
+  } catch (e) { out.className = "status"; out.textContent = e.message; }
+};
 $("wgSave").onclick = async () => {
   $("wgStatus").textContent = "Bezig…";
   try {
     await api("/api/wg", { enabled: $("wgOn").checked, address: $("wgAddr").value.trim(), peer_public_key: $("wgPeer").value.trim(),
                            endpoint: $("wgEnd").value.trim(), allowed_ips: $("wgAllowed").value.trim(),
-                           keepalive: Number($("wgKeep").value || 25), psk: $("wgPsk").value.trim() });
+                           keepalive: Number($("wgKeep").value || 25), psk: $("wgPsk").value.trim(), use_qr: qrPending });
+    qrPending = false; $("wgScanStatus").textContent = "";
     $("wgStatus").textContent = "Opgeslagen.";
     setTimeout(loadWg, 3000);
   } catch (e) { $("wgStatus").textContent = e.message; }

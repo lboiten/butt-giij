@@ -42,25 +42,26 @@ Het wachtwoord van de server is nooit in de webapp te zien. Laat het veld leeg o
 
 ## WireGuard naar de server
 
-De Pi bouwt zelf een versleutelde tunnel naar de server op. In de kerk hoeft geen poort open.
+De Pi bouwt zelf een versleutelde tunnel naar de server op. In de kerk hoeft geen poort open. Het makkelijkst gaat het met een **QR-code**.
 
 1. Open in de webapp **Instellingen → WireGuard-tunnel**. Kopieer de **publieke sleutel van deze Pi** en geef die aan de beheerder van de server.
-2. De beheerder draait op de server (Azure-VPS):
+2. De beheerder draait op de server (Azure-VPS) het script `pi/vps-wireguard.sh`:
 
-        sudo bash vps-wireguard.sh <publieke-sleutel-van-de-pi>
+        sudo bash vps-wireguard.sh --endpoint <publiek-adres-van-de-vps> --pi-key <publieke-sleutel-van-de-pi>
 
-   Dat script staat in `pi/vps-wireguard.sh`. Het geeft de publieke sleutel van de server terug. In Azure moet bij de netwerkbeveiligingsgroep van de VPS **inkomend UDP 51820** open staan.
-3. Vul in de webapp in:
-   - tunneladres van deze Pi: `10.8.0.2/24`
-   - publieke sleutel van de server
-   - server: `<publiek adres van de VPS>:51820`
-   - adressen door de tunnel: `10.8.0.1/32` (alleen de server; de rest gaat gewoon via internet)
-
-   Zet **Tunnel gebruiken** aan en klik op **Tunnel opslaan**.
-4. Na een paar seconden staat er "Tunnel werkt" met een groen bolletje.
+   Het script zet WireGuard op, voegt de Pi toe en toont een **QR-code** in het terminalvenster. In Azure moet bij de netwerkbeveiligingsgroep van de VPS **inkomend UDP 51820** open staan.
+3. Tik in de webapp op **QR-code van de server scannen**. Maak een foto van de QR-code op het scherm van de beheerder, of kies een schermafbeelding die hij je stuurt. De Pi leest de code en vult alle velden in.
+4. Controleer de velden en tik op **Tunnel opslaan**. Na een paar seconden staat er "Tunnel werkt" met een groen bolletje.
 5. Zet bij **Streamserver** het adres op `10.8.0.1`. Icecast op de server moet op dat adres luisteren, of op alle adressen.
 
-De geheime sleutel van de Pi blijft op de Pi (`/etc/wireguard`) en komt nooit in de webapp.
+Lukt de foto niet: zorg dat de hele code scherp, recht en zonder schittering in beeld is. Een schermafbeelding werkt het best. Je kunt de velden ook met de hand invullen; het script drukt de waarden onder de QR-code af:
+
+- tunneladres van deze Pi: `10.8.0.2/24`
+- publieke sleutel van de server
+- server: `<publiek adres van de VPS>:51820`
+- adressen door de tunnel: `10.8.0.1/32` (alleen de server; de rest gaat gewoon via internet)
+
+**Over de geheime sleutel.** Met `--pi-key` blijft de geheime sleutel van de Pi op de Pi (`/etc/wireguard`); de QR-code bevat dan niets geheims. Laat de beheerder `--pi-key` weg, dan maakt het script zelf een sleutelpaar en staat de geheime sleutel in de QR-code. De Pi neemt die over bij **Tunnel opslaan**. Laat zo'n code dan aan niemand anders zien. De webapp stuurt een geheime sleutel nooit terug naar een telefoon. De foto gaat via het eigen netwerk naar de Pi en wordt direct na het lezen gewist.
 
 ## Op zondag
 
