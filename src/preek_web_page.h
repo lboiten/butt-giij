@@ -131,6 +131,22 @@ details summary { cursor:pointer; font: 18px ArchivoBlack, Archivo, sans-serif; 
 .iftable { width:100%; border-collapse:collapse; font-size:14px; margin-top:10px; font-variant-numeric: tabular-nums; }
 .iftable th, .iftable td { padding:4px 2px; text-align:right; border-bottom:1px solid var(--line); }
 .iftable th:first-child, .iftable td:first-child { text-align:left; }
+.qrlist { display:flex; flex-wrap:wrap; gap:12px; margin:12px 0; }
+.qritem { flex:1 1 120px; min-width:0; text-align:center; }
+.qritem img { width:100%; max-width:170px; aspect-ratio:1; image-rendering:pixelated; background:#fff; }
+.qritem b { display:block; font-size:15px; }
+.qritem span { font-size:14px; color:var(--muted); overflow-wrap:anywhere; }
+.printonly { display:none; }
+@media print {
+  body * { visibility:hidden; }
+  #qrCard, #qrCard * { visibility:visible; }
+  #qrCard { position:absolute; left:0; top:0; width:100%; border:0; }
+  .noprint { display:none !important; }
+  .printonly { display:block; }
+  .qrtitle { font: 32px ArchivoBlack, Archivo, sans-serif; text-align:center; margin-bottom:8px; }
+  #qrCard h2 { display:none; }
+  .qritem img { max-width:300px; }
+}
 </style>
 </head>
 <body>
@@ -235,6 +251,14 @@ details summary { cursor:pointer; font: 18px ArchivoBlack, Archivo, sans-serif; 
 
 <section id="settings" class="hidden">
   <div id="setBusy" class="banner warn">Zet de uitzending eerst uit. Opslaan start het programma opnieuw.</div>
+
+  <div class="card" id="qrCard"><h2>Telefoon toevoegen</h2>
+    <div class="printonly qrtitle">Uitzending bedienen</div>
+    <div class="hint">Laat een andere vrijwilliger deze QR-code scannen met de camera van de telefoon. Die moet op hetzelfde wifi-netwerk zitten en heeft de pincode nodig.</div>
+    <div id="qrList" class="qrlist"><div class="hint">QR-code maken…</div></div>
+    <div class="hint noprint">Werkt de eerste code niet (sommige Android-telefoons), gebruik dan de code met het IP-adres.</div>
+    <button class="btn small noprint" id="qrPrint" type="button">Afdrukken</button>
+  </div>
 
   <div class="card"><h2>Streamserver</h2>
     <label for="cType">Soort</label>
@@ -520,7 +544,29 @@ function deviceChanged(keep) {
   opts($("aRight"), ch, keep ? cfg.audio.right_ch : Math.min(2, d.channels), v => "Kanaal " + v);
   opts($("aRate"), d.samplerates.length ? d.samplerates : [44100, 48000], keep ? cfg.audio.samplerate : (d.samplerates.includes(48000) ? 48000 : d.samplerates[0]), v => v + " Hz");
 }
+async function loadQr() {
+  const box = $("qrList");
+  let q;
+  try { q = await api("/api/qr"); } catch (e) { box.textContent = e.message; return; }
+  box.textContent = "";
+  for (const a of q.addresses) {
+    const d = document.createElement("div"); d.className = "qritem";
+    if (a.svg) {
+      // Als afbeelding: een SVG in een <img> kan geen code uitvoeren
+      const img = document.createElement("img"); img.alt = "QR-code voor " + a.url;
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(a.svg);
+      d.appendChild(img);
+    }
+    const b = document.createElement("b"); b.textContent = a.label;
+    const sp = document.createElement("span"); sp.textContent = a.url;
+    d.appendChild(b); d.appendChild(sp); box.appendChild(d);
+  }
+  if (!q.addresses.length) box.textContent = "Geen netwerkadres gevonden.";
+  else if (!q.addresses.some(a => a.svg)) box.appendChild(Object.assign(document.createElement("div"), { className: "hint", textContent: "QR-codes maken lukt niet (installeer qrencode op de Pi). Typ het adres hierboven over." }));
+}
+$("qrPrint").onclick = () => window.print();
 async function loadSettings() {
+  loadQr();
   $("setStatus").textContent = "";
   try { cfg = await api("/api/settings"); } catch (e) { $("setStatus").textContent = e.message; return; }
   const c = cfg;

@@ -189,6 +189,14 @@ window.fetch = async (path, opt) => {
   if (path === "/api/logout") { S.logged = false; return reply(200, { ok: true }); }
   if (path === "/api/state") return reply(200, state());
   if (path === "/api/monitor") return reply(200, monitor());
+  if (path === "/api/qr") {
+    // In de demo een voorbeeldplaatje; de Pi maakt een echte QR-code (qrencode)
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><rect width="29" height="29" fill="#fff"/>'
+      + [[2,2],[20,2],[2,20]].map(([x,y]) => '<rect x="'+x+'" y="'+y+'" width="7" height="7" fill="#212121"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" fill="#212121"/>').join('')
+      + '<text x="14.5" y="16" font-size="3.2" text-anchor="middle" font-family="sans-serif" fill="#EF810B">voorbeeld</text></svg>';
+    return reply(200, { addresses: [{ label: "Op naam", url: "http://uitzending.local/", svg },
+                                     { label: "Via IP-adres (192.168.1.50)", url: "http://192.168.1.50/", svg }] });
+  }
   if (path === "/api/action") { const e = action(body.name); return e ? reply(409, { error: e }) : reply(200, { ok: true }); }
   if (path === "/api/sermon") {
     if (!/^\d{2}-\d{2}-\d{4}$/.test(body.datum)) { S.sermon.status = "Datum klopt niet. Gebruik dd-mm-jjjj."; return reply(200, { ok: true }); }

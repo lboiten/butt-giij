@@ -29,6 +29,8 @@ void web_start(int, const std::string &) {}
 #include <FL/Fl.H>
 
 #include <arpa/inet.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <fcntl.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -435,6 +437,7 @@ std::string session_cookie(const std::string &token)
 
 std::string g_fonts_dir;
 std::string g_state_dir;
+int g_web_port = 80;
 
 void send_all_file(int fd, const std::string &s);
 Response json_reply(int code, const json &j);
@@ -597,6 +600,78 @@ bool parse_wg_config(const std::string &text, json &fields, std::string &priv, s
         }
     }
     return any;
+}
+
+// ---------- QR-code met het adres van de webapp (om andere telefoons toe te voegen) ----------
+
+bool url_ok(const std::string &u)
+{
+    for (char c : u) {
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == ':' || c == '/' || c == '-')) {
+            return false;
+        }
+    }
+    return !u.empty() && u.size() < 200;
+}
+
+// SVG van een QR-code via qrencode (pakket qrencode). Leeg als het niet lukt.
+std::string qr_svg(const std::string &url)
+{
+    if (!url_ok(url)) {
+        return std::string();
+    }
+    const char *q = std::getenv("GIIJ_QRENCODE");
+    std::string cmd = std::string(q != nullptr ? q : "qrencode") + " -t SVG -l M -m 2 -o - '" + url + "' 2>/dev/null";
+    std::string svg;
+    if (FILE *f = popen(cmd.c_str(), "r")) {
+        char buf[4096];
+        size_t got;
+        while ((got = std::fread(buf, 1, sizeof(buf), f)) > 0 && svg.size() < 200000) {
+            svg.append(buf, got);
+        }
+        if (pclose(f) != 0) {
+            svg.clear();
+        }
+    }
+    size_t start = svg.find("<svg");
+    return start == std::string::npos ? std::string() : svg.substr(start);
+}
+
+Response web_qr()
+{
+    std::string suffix = g_web_port == 80 ? std::string("/") : ":" + std::to_string(g_web_port) + "/";
+    json list = json::array();
+    char host[256] = {0};
+    if (gethostname(host, sizeof(host) - 1) == 0 && host[0] != '\0') {
+        std::string h(host);
+        size_t dot = h.find('.');
+        if (dot != std::string::npos) {
+            h.erase(dot);
+        }
+        std::string url = "http://" + h + ".local" + suffix;
+        if (url_ok(url)) {
+            list.push_back({{"label", "Op naam"}, {"url", url}, {"svg", qr_svg(url)}});
+        }
+    }
+    struct ifaddrs *ifs = nullptr;
+    if (getifaddrs(&ifs) == 0) {
+        for (struct ifaddrs *i = ifs; i != nullptr; i = i->ifa_next) {
+            if (i->ifa_addr == nullptr || i->ifa_addr->sa_family != AF_INET || (i->ifa_flags & IFF_LOOPBACK) || !(i->ifa_flags & IFF_UP)) {
+                continue;
+            }
+            std::string name = i->ifa_name != nullptr ? i->ifa_name : "";
+            if (name == "giij" || name.rfind("wg", 0) == 0 || name.rfind("utun", 0) == 0 || name.rfind("docker", 0) == 0) {
+                continue; // tunnel: niet bereikbaar vanaf een telefoon in de kerk
+            }
+            char ip[INET_ADDRSTRLEN] = {0};
+            inet_ntop(AF_INET, &reinterpret_cast<struct sockaddr_in *>(i->ifa_addr)->sin_addr, ip, sizeof(ip));
+            std::string url = std::string("http://") + ip + suffix;
+            std::string label = name.rfind("wl", 0) == 0 ? "Via wifi (" + std::string(ip) + ")" : "Via IP-adres (" + std::string(ip) + ")";
+            list.push_back({{"label", label}, {"url", url}, {"svg", qr_svg(url)}});
+        }
+        freeifaddrs(ifs);
+    }
+    return json_reply(200, {{"addresses", list}});
 }
 
 // Foto met een QR-code: de Pi leest hem met zbarimg (pakket zbar-tools) en vult de velden in.
@@ -865,6 +940,9 @@ Response handle(const Request &req)
         }
         return wg_apply(body);
     }
+    if (req.path == "/api/qr" && req.method == "GET") {
+        return web_qr();
+    }
     if (req.path == "/api/wg/qr" && req.method == "POST") {
         return wg_qr(body);
     }
@@ -998,6 +1076,7 @@ void web_start(int port, const std::string &state_dir)
         return;
     }
     started = true;
+    g_web_port = port;
     auth_load(state_dir + "/giij-web.json");
     g_state_dir = state_dir;
     g_fonts_dir = program_dir() + "/fonts";

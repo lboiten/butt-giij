@@ -34,6 +34,14 @@ De Pi vervangt de kerkcomputer. Hij staat in het rack, zonder scherm, en zendt u
    Het bouwen duurt op een Pi 4 een paar minuten.
 5. Open op een telefoon `http://uitzending.local`. Lukt dat niet, gebruik dan het IP-adres dat het script aan het eind toont. Tip: vraag de netwerkbeheerder de Pi een vast IP-adres te geven.
 
+## Telefoons toevoegen
+
+Aan het eind van de installatie toont het script een QR-code. Scan die met de camera van een telefoon in hetzelfde netwerk en de webapp gaat open.
+
+Later voeg je meer telefoons toe via de webapp: **Instellingen → Telefoon toevoegen**. Daar staan twee QR-codes, een op naam (`uitzending.local`) en een met het IP-adres. Sommige Android-telefoons vinden de naam niet; gebruik dan de code met het IP-adres. Met **Afdrukken** maak je er een vel van, bijvoorbeeld voor op het rack. Wie scant, heeft daarna nog steeds de pincode nodig.
+
+Tip: tik in Safari of Chrome op **Zet op beginscherm**. Dan staat de webapp als app-icoon op de telefoon.
+
 ## Eerste keer instellen (webapp, Instellingen)
 
 1. **Geluid**: kies het mengpaneel als geluidskaart en de kanalen voor links en rechts. Bij een mengpaneel met veel USB-kanalen staat de stereomix vaak niet op 1 en 2. Kijk in de handleiding van het mengpaneel welke kanalen de mix zijn.

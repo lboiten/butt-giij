@@ -47,7 +47,7 @@ apt-get install -y -q --no-install-recommends \
     build-essential autoconf automake libtool pkg-config gettext autopoint \
     libfltk1.3-dev libportaudio2 portaudio19-dev libportmidi-dev libmp3lame-dev libvorbis-dev libogg-dev \
     libopus-dev libflac-dev libsamplerate0-dev libcurl4-openssl-dev libssl-dev libdbus-1-dev libx11-dev \
-    xvfb xauth fonts-dejavu-core alsa-utils wireguard-tools zbar-tools avahi-daemon sudo
+    xvfb xauth fonts-dejavu-core alsa-utils wireguard-tools zbar-tools qrencode avahi-daemon sudo
 
 echo "== 2/6 BUTT bouwen (duurt op een Pi 4 een paar minuten)"
 BUILD="$(mktemp -d /tmp/butt-giij-build.XXXXXX)"
@@ -150,6 +150,10 @@ timedatectl set-timezone Europe/Amsterdam || true
 
 IP="$(hostname -I | awk '{print $1}')"
 echo
-echo "Klaar. Open op een telefoon in hetzelfde netwerk:"
-echo "  http://$HOST.local   of   http://$IP"
+echo "Klaar. Scan deze QR-code met een telefoon in hetzelfde netwerk:"
+echo
+qrencode -t ansiutf8 -m 2 "http://$IP/" || true
+echo
+echo "Of open:  http://$HOST.local   of   http://$IP"
+echo "Meer telefoons toevoegen: in de webapp bij Instellingen -> Telefoon toevoegen (ook om af te drukken)."
 echo "Logboek bekijken: journalctl -u butt-giij -f"

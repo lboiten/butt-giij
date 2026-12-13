@@ -26,6 +26,9 @@ assert j['stream']['connected'] is False
 assert 'pi' in j and 'interfaces' in j
 " || fail "monitor"
 curl -s -b "$J" "$U/api/state" | grep -q '"mon":' || fail "monitor in state"
+if command -v qrencode >/dev/null; then
+    curl -s -b "$J" "$U/api/qr" | grep -q '<svg' || fail "QR-code van het adres"
+fi
 curl -s -b "$J" "$U/api/wg" | grep -q '"available":true' || fail "wireguard"
 if command -v qrencode >/dev/null && command -v zbarimg >/dev/null; then
     printf '[Interface]\nAddress = 10.8.0.2/24\n\n[Peer]\nPublicKey = 14T7QuTesoCtB17xjvRdhnu00TtpRDtThwcvcix0u1w=\nEndpoint = stream.voorbeeld.nl:51820\nAllowedIPs = 10.8.0.1/32\nPersistentKeepalive = 25\n' \
