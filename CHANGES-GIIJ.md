@@ -88,4 +88,4 @@ Zie README-GIIJ.md en de sectie "Testresultaten" in de oplevering. Wat wel en ni
 - **WireGuard** (`pi/giij-wg`, `pi/vps-wireguard.sh`): tunnel van de Pi naar de server, in te stellen in de webapp. De geheime sleutel blijft in `/etc/wireguard`; BUTT mag via sudo alleen vier vaste opdrachten van `giij-wg` uitvoeren.
 - **CI** (`.github/workflows/pi.yml`): bouwt en test op ARM64 (Debian bookworm en trixie, zoals Raspberry Pi OS) met een rooktest van de webapp (`tests/pi-smoke.sh`).
 - Op Windows en de Mac verandert er niets zolang `GIIJ_WEB_PORT` en `GIIJ_HEADLESS` niet gezet zijn.
-
+- Webapp, Preekgegevens: knop ▾ bij Serie en Spreker toont eerdere keuzes als knoppen (een datalist zie je op telefoons niet), voorbeeldteksten in de velden en een regel "Zo zien luisteraars het".

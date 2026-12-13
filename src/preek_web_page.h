@@ -82,6 +82,17 @@ input[type=checkbox] { width:auto; margin-right:8px; transform:scale(1.3); }
 .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13px; white-space:pre-wrap; word-break:break-all; }
 .log { max-height:260px; overflow:auto; background:#FAFAFA; border:1px solid var(--line); border-radius:4px; padding:8px; }
 .hint { color:var(--muted); font-size:14px; margin-top:4px; }
+.opt { font-size:13px; }
+.combo { display:flex; gap:6px; }
+.combo input { flex:1; }
+.pickbtn { flex:0 0 48px; font-size:20px; border:1px solid var(--line2); border-radius:4px; background:#fff; color:var(--dark); cursor:pointer; }
+.pickbtn[aria-expanded=true] { background:var(--dark); color:#fff; }
+.picks { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.picks button { font:inherit; font-size:15px; padding:8px 12px; min-height:40px; border:1px solid var(--line2); border-radius:999px; background:#fff; color:var(--dark); cursor:pointer; }
+.picks .empty { color:var(--muted); font-size:14px; }
+.preview { margin:14px 0 12px; padding:10px; background:#f3f3f3; border-radius:4px; }
+#sPreview { font-weight:bold; overflow-wrap:anywhere; }
+#sPreview.empty { font-weight:normal; color:var(--muted); }
 .key { background:#FAFAFA; border:1px dashed var(--line2); border-radius:4px; padding:8px; margin-top:6px; }
 .hidden { display:none !important; }
 #login { max-width:360px; margin:60px auto; text-align:center; }
@@ -141,12 +152,18 @@ details summary { cursor:pointer; font: 18px ArchivoBlack, Archivo, sans-serif; 
       <div><label for="sDatum">Datum</label><input id="sDatum" placeholder="dd-mm-jjjj"></div>
       <div style="flex:0 0 auto; align-self:flex-end"><button class="btn small" id="sFetch" type="button">Ophalen uit agenda</button></div>
     </div>
-    <label for="sSerie">Serie</label><input id="sSerie" list="lSerie" autocomplete="off">
-    <label for="sTitel">Titel</label><input id="sTitel" autocomplete="off">
-    <label for="sSpreker">Spreker</label><input id="sSpreker" list="lSpreker" autocomplete="off">
-    <datalist id="lSerie"></datalist><datalist id="lSpreker"></datalist>
-    <div style="height:12px"></div>
-    <button class="btn primary small" id="sSend" type="button">Versturen</button>
+    <label for="sSerie">Serie <span class="opt">(mag leeg)</span></label>
+    <div class="combo"><input id="sSerie" autocomplete="off" placeholder="Bijv. Advent">
+      <button class="pickbtn" id="pSerie" type="button" aria-label="Kies een eerdere serie" aria-expanded="false">&#9662;</button></div>
+    <div class="picks hidden" id="lSerie"></div>
+    <label for="sTitel">Titel van de preek</label>
+    <input id="sTitel" autocomplete="off" placeholder="Bijv. Licht in het donker">
+    <label for="sSpreker">Spreker</label>
+    <div class="combo"><input id="sSpreker" autocomplete="off" placeholder="Naam van de spreker">
+      <button class="pickbtn" id="pSpreker" type="button" aria-label="Kies een eerdere spreker" aria-expanded="false">&#9662;</button></div>
+    <div class="picks hidden" id="lSpreker"></div>
+    <div class="preview"><div class="hint">Zo zien luisteraars het:</div><div id="sPreview"></div></div>
+    <button class="btn primary" id="sSend" type="button">Versturen</button>
     <div class="status" id="sStatus"></div>
   </div>
 
@@ -349,15 +366,33 @@ function render() {
   }
   $("sStatus").textContent = sm.status || "";
   $("sFetch").disabled = !!sm.busy;
-  fillList($("lSerie"), sm.series); fillList($("lSpreker"), sm.speakers);
+  fillList($("lSerie"), sm.series, "sSerie", "Nog geen eerdere series."); fillList($("lSpreker"), sm.speakers, "sSpreker", "Nog geen eerdere sprekers.");
+  preview();
   const log = $("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
   if (log.textContent !== st.log) { log.textContent = st.log; if (atEnd) log.scrollTop = log.scrollHeight; }
 }
-function fillList(dl, items) {
+function fillList(box, items, inputId, none) {
   const key = JSON.stringify(items || []);
-  if (dl.dataset.key === key) return;
-  dl.dataset.key = key; dl.textContent = "";
-  for (const t of items || []) { const o = document.createElement("option"); o.value = t; dl.appendChild(o); }
+  if (box.dataset.key === key) return;
+  box.dataset.key = key; box.textContent = "";
+  for (const t of items || []) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = t;
+    b.onclick = () => { $(inputId).value = t; sermonDirty = true; togglePick(box.id, false); preview(); };
+    box.appendChild(b);
+  }
+  if (!(items || []).length) { const e = document.createElement("span"); e.className = "empty"; e.textContent = none; box.appendChild(e); }
+}
+function togglePick(id, open) {
+  const box = $(id), btn = $(id === "lSerie" ? "pSerie" : "pSpreker");
+  if (open === undefined) open = box.classList.contains("hidden");
+  box.classList.toggle("hidden", !open); btn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+function preview() {
+  const d = $("sDatum").value.trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  const t = $("sTitel").value.trim(), p = $("sPreview");
+  if (!t) { p.className = "empty"; p.textContent = "Vul eerst de titel in."; return; }
+  p.className = "";
+  p.textContent = [t, $("sSpreker").value.trim(), $("sSerie").value.trim(), d ? d[3] + "-" + d[2] + "-" + d[1] : ""].join(" | ");
 }
 function startPoll() { if (!pollRunning) { pollRunning = true; poll(); } }
 async function poll() {
@@ -386,7 +421,9 @@ $("aOff").onclick = () => {
   $("aOff").className = "btn danger"; $("aOff").textContent = "Tik nog eens: stoppen";
   setTimeout(render, 4100);
 };
-for (const id of ["sDatum", "sSerie", "sTitel", "sSpreker"]) $(id).addEventListener("input", () => { sermonDirty = true; });
+for (const id of ["sDatum", "sSerie", "sTitel", "sSpreker"]) $(id).addEventListener("input", () => { sermonDirty = true; preview(); });
+$("pSerie").onclick = () => { togglePick("lSpreker", false); togglePick("lSerie"); };
+$("pSpreker").onclick = () => { togglePick("lSerie", false); togglePick("lSpreker"); };
 $("sSend").onclick = async () => {
   try {
     await api("/api/sermon", { datum: $("sDatum").value, serie: $("sSerie").value, titel: $("sTitel").value, spreker: $("sSpreker").value });
