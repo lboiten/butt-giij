@@ -410,6 +410,7 @@ int main(int argc, char *argv[])
     cfg_path = NULL;
     // Activate support for multi threading
     Fl::lock();
+    preek::headless_early(); // GIIJ: 2026-12-13 - schermloos: meldingen vanaf het begin vanzelf sluiten
 #endif
 
     command_t command;

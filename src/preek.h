@@ -67,6 +67,7 @@ bool busy();
 
 // Schermloos (Raspberry Pi): meldingen van BUTT worden gelogd en vanzelf gesloten, en als de
 // ingestelde geluidskaart ontbreekt, start BUTT elke minuut opnieuw om hem te zoeken.
+void headless_early();
 void headless_init();
 bool headless();
 

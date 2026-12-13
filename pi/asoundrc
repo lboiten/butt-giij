@@ -1,0 +1,9 @@
+# GIIJ: nieuw bestand (Geloof in IJsselstein) - zie CHANGES-GIIJ.md
+# ALSA-instellingen voor de gebruiker 'butt' op de Pi (wordt ~/.asoundrc).
+# Een stille reserve-ingang: de ingebouwde audio van een Pi 4 heeft geen ingang, dus als het
+# mengpaneel bij het opstarten uit staat, vindt BUTT anders geen enkele geluidsingang en start niet.
+# Met deze ingang start BUTT wel; de webapp meldt dan dat de geluidskaart ontbreekt en BUTT zoekt
+# elke minuut opnieuw naar het mengpaneel.
+pcm.giij_stil {
+    type null
+}

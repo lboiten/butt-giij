@@ -714,7 +714,7 @@ static std::string strip_alsa_suffix(const std::string &name)
 static void dismiss_dialogs(void *)
 {
     Fl_Window *modal = Fl::modal();
-    if (modal != nullptr && modal != fl_g->window_main) {
+    if (modal != nullptr && (fl_g == nullptr || modal != fl_g->window_main)) {
         std::string text;
         for (int i = 0; i < modal->children(); ++i) {
             const char *l = modal->child(i)->label();
@@ -724,7 +724,9 @@ static void dismiss_dialogs(void *)
             }
         }
         std::fprintf(stderr, "melding (vanzelf gesloten): %s\n", text.c_str());
-        print_info(("Melding: " + text).c_str(), 1);
+        if (fl_g != nullptr && fl_g->info_output != nullptr) { // nog geen venster bij het opstarten
+            print_info(("Melding: " + text).c_str(), 1);
+        }
         modal->hide();
     }
     Fl::repeat_timeout(0.5, dismiss_dialogs);
@@ -743,14 +745,25 @@ static void restart_for_device(void *)
     window_main_close_cb(false); // slaat op en stopt; systemd start BUTT opnieuw
 }
 
-void headless_init()
+// Zo vroeg mogelijk in main(): ook meldingen van vóór het hoofdvenster (bijv. "geen geluidskaart")
+// mogen BUTT op een schermloze Pi niet laten hangen.
+void headless_early()
 {
+    static bool armed = false;
     const char *env = std::getenv("GIIJ_HEADLESS");
     headless_on = env != nullptr && std::strcmp(env, "0") != 0;
+    if (headless_on && !armed) {
+        armed = true;
+        Fl::add_timeout(0.5, dismiss_dialogs);
+    }
+}
+
+void headless_init()
+{
+    headless_early();
     if (!headless_on) {
         return;
     }
-    Fl::add_timeout(0.5, dismiss_dialogs);
 
     // USB-kaarten krijgen bij ALSA een nummer in de naam ("(hw:2,0)") dat na een herstart kan
     // verschuiven. Zoek de kaart dan op naam zonder dat nummer.

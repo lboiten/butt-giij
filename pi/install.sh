@@ -98,6 +98,7 @@ fi
 if [ -n "$PIN" ] && [ ! -f "$DATA/giij-web.json" ]; then
     printf '{ "pin_initial": "%s" }\n' "$PIN" > "$DATA/giij-web.json"
 fi
+install -m 644 "$SRC/pi/asoundrc" "$DATA/.asoundrc"   # stille reserve-ingang
 chown -R "$USER_NAME:$USER_NAME" "$DATA"
 chmod 600 "$DATA/butt.cfg"
 [ -f "$DATA/giij-web.json" ] && chmod 600 "$DATA/giij-web.json"
