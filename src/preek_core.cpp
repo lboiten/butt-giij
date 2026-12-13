@@ -195,7 +195,7 @@ bool parse_date_nl(const std::string &text, std::string &iso_out)
         return false;
     }
 
-    char buf[16];
+    char buf[40]; // ruim: GCC 12 rekent met het grootst mogelijke int
     std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d", y, m, d);
     iso_out = buf;
     return true;
@@ -213,7 +213,7 @@ std::string iso_to_nl(const std::string &iso)
 std::string today_iso(std::time_t now)
 {
     std::tm tm_now = *std::localtime(&now);
-    char buf[16];
+    char buf[40];
     std::snprintf(buf, sizeof(buf), "%04d-%02d-%02d", tm_now.tm_year + 1900, tm_now.tm_mon + 1, tm_now.tm_mday);
     return buf;
 }
@@ -221,7 +221,7 @@ std::string today_iso(std::time_t now)
 std::string clock_hhmm(std::time_t t)
 {
     std::tm tm_t = *std::localtime(&t);
-    char buf[8];
+    char buf[32];
     std::snprintf(buf, sizeof(buf), "%02d:%02d", tm_t.tm_hour, tm_t.tm_min);
     return buf;
 }
