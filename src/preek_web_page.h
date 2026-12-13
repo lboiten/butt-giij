@@ -105,6 +105,32 @@ input[type=checkbox] { width:auto; margin-right:8px; transform:scale(1.3); }
 .dot.on { background:var(--ok); }
 .chip { font-size:14px; border-radius:999px; padding:4px 10px; background:#424242; }
 details summary { cursor:pointer; font: 18px ArchivoBlack, Archivo, sans-serif; }
+/* monitor */
+.monstrip { display:flex; align-items:center; gap:4px; width:100%; margin:0 0 14px; padding:12px 14px; background:#fff; border:1px solid var(--line);
+            border-radius:4px; font:inherit; font-size:15px; color:var(--dark); text-align:left; cursor:pointer; }
+.monstrip span:nth-child(2) { flex:1; font-variant-numeric: tabular-nums; }
+.monstrip .chev { font-size:22px; color:var(--muted); }
+.dot.warn { background:var(--accent); }
+.dot.bad { background:var(--bad); }
+.mstatus { border-radius:4px; padding:12px 14px; margin-bottom:14px; font-weight:bold; background:#E8F5E9; color:var(--ok); }
+.mstatus.warn { background:var(--accent); color:var(--dark); }
+.mstatus.bad { background:var(--bad); color:#fff; }
+.mstatus ul { margin:4px 0 0; padding-left:20px; }
+.bignum { font: 40px ArchivoBlack, Archivo, sans-serif; line-height:1.1; font-variant-numeric: tabular-nums; }
+.bignum small { font: 16px Archivo, sans-serif; color:var(--muted); }
+.chart { display:block; width:100%; height:130px; margin:10px 0 4px; }
+.chart text { font: 11px Archivo, sans-serif; fill:var(--muted); }
+.legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--muted); }
+.legend i { display:inline-block; width:14px; height:3px; vertical-align:middle; margin-right:5px; }
+.tiles { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; margin-top:12px; }
+.tile { background:#FAFAFA; border:1px solid var(--line); border-radius:4px; padding:8px 10px; }
+.tile b { display:block; font-size:19px; font-variant-numeric: tabular-nums; overflow-wrap:anywhere; }
+.tile span { font-size:13px; color:var(--muted); }
+.tile.warn { border-color:var(--accent); background:#FFF3E0; }
+.tile.bad { border-color:var(--bad); background:#FFEBEE; }
+.iftable { width:100%; border-collapse:collapse; font-size:14px; margin-top:10px; font-variant-numeric: tabular-nums; }
+.iftable th, .iftable td { padding:4px 2px; text-align:right; border-bottom:1px solid var(--line); }
+.iftable th:first-child, .iftable td:first-child { text-align:left; }
 </style>
 </head>
 <body>
@@ -141,6 +167,7 @@ details summary { cursor:pointer; font: 18px ArchivoBlack, Archivo, sans-serif; 
       <b>R</b><div class="bar"><i id="mR"></i></div><span class="db" id="dR">-90 dB</span>
     </div>
   </div>
+  <button class="monstrip" id="monStrip" type="button" aria-label="Monitor openen"><span class="dot" id="monDot"></span><span id="monText">Monitor</span><span class="chev">&#8250;</span></button>
 
   <div class="buttons">
     <button class="btn" id="aBuffer" type="button">Buffer</button>
@@ -177,6 +204,35 @@ details summary { cursor:pointer; font: 18px ArchivoBlack, Archivo, sans-serif; 
 </section>
 
 <!-- ============ instellingen ============ -->
+<!-- ============ monitor ============ -->
+<section id="monitor" class="hidden">
+  <div id="mStatus" class="mstatus">Bezig met meten…</div>
+
+  <div class="card"><h2>Datastroom naar de server</h2>
+    <div class="bignum"><span id="mKbps">–</span> <small>kbit/s</small></div>
+    <div class="hint" id="mKbpsSub"></div>
+    <svg class="chart" id="cKbps" role="img" aria-label="Datastroom, laatste 5 minuten"></svg>
+    <div class="legend"><span><i style="background:#EF810B"></i>verzonden</span><span><i style="background:#212121"></i>ingesteld</span></div>
+    <div class="tiles" id="tStream"></div>
+  </div>
+
+  <div class="card"><h2>Geluid</h2>
+    <svg class="chart" id="cLevel" role="img" aria-label="Geluidsniveau, laatste 5 minuten"></svg>
+    <div class="legend"><span><i style="background:#212121"></i>links</span><span><i style="background:#EF810B"></i>rechts</span></div>
+  </div>
+
+  <div class="card"><h2>Netwerk</h2>
+    <svg class="chart" id="cNet" role="img" aria-label="Netwerkverkeer, laatste 5 minuten"></svg>
+    <div class="legend"><span><i style="background:#EF810B"></i>uit (kabel/wifi)</span><span><i style="background:#212121"></i>in (kabel/wifi)</span><span><i style="background:#9E9E9E"></i>uit via tunnel</span></div>
+    <table class="iftable" id="ifTable"></table>
+  </div>
+
+  <div class="card"><h2>Raspberry Pi</h2>
+    <div class="tiles" id="tPi"></div>
+  </div>
+  <div class="hint">De laatste 5 minuten, elke seconde bijgewerkt.</div>
+</section>
+
 <section id="settings" class="hidden">
   <div id="setBusy" class="banner warn">Zet de uitzending eerst uit. Opslaan start het programma opnieuw.</div>
 
@@ -302,10 +358,11 @@ async function api(path, body) {
 
 function show(v) {
   view = v;
-  for (const s of ["login", "control", "settings"]) $(s).classList.toggle("hidden", s !== v);
+  for (const s of ["login", "control", "settings", "monitor"]) $(s).classList.toggle("hidden", s !== v);
   $("btnSettings").classList.toggle("hidden", v !== "control");
-  $("btnBack").classList.toggle("hidden", v !== "settings");
-  $("hdr").textContent = v === "settings" ? "Instellingen" : "Uitzending";
+  $("btnBack").classList.toggle("hidden", v !== "settings" && v !== "monitor");
+  $("hdr").textContent = v === "settings" ? "Instellingen" : v === "monitor" ? "Monitor" : "Uitzending";
+  if (v === "monitor") { window.scrollTo(0, 0); loadMonitor(); }
   if (v === "login") initLogin();
   if (v === "settings") loadSettings();
 }
@@ -362,6 +419,7 @@ function render() {
   $("bDevice").classList.toggle("on", !!st.device_missing);
   $("bDevice").textContent = "Geluidskaart niet gevonden: " + st.device + ". Staat het mengpaneel aan en zit de USB-kabel erin? De Pi zoekt elke minuut opnieuw.";
   meter($("mL"), $("dL"), st.left_db); meter($("mR"), $("dR"), st.right_db);
+  renderStrip(st.mon);
 
   const connected = a === "standby" || a === "live" || a === "prayer";
   $("aBuffer").className = "btn" + (a === "standby" ? " selected" : "");
@@ -408,7 +466,8 @@ function preview() {
 }
 function startPoll() { if (!pollRunning) { pollRunning = true; poll(); } }
 async function poll() {
-  if (view !== "control" && view !== "settings") { pollRunning = false; return; }
+  if (view !== "control" && view !== "settings" && view !== "monitor") { pollRunning = false; return; }
+  if (view === "monitor") { await loadMonitor(); setTimeout(poll, document.hidden ? 3000 : 1000); return; }
   try {
     st = await api("/api/state");
     failCount = 0; $("bConn").classList.remove("on");
@@ -578,6 +637,138 @@ $("pinSave").onclick = async () => {
   $("pinOld").value = ""; $("pinNew").value = "";
 };
 $("logout").onclick = async () => { try { await api("/api/logout", {}); } catch (e) {} show("login"); };
+// ---------- monitor ----------
+const LV = ["", "warn", "bad"];
+function fmtDur(s) {
+  s = Math.max(0, Math.round(s || 0));
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  if (d) return d + " d " + h + " u";
+  if (h) return h + " u " + String(m).padStart(2, "0") + " min";
+  if (m) return m + " min " + String(s % 60).padStart(2, "0") + " s";
+  return s + " s";
+}
+const fmt = (v, unit, dash) => v === null || v === undefined ? (dash || "–") : v + (unit ? " " + unit : "");
+function fmtRate(k) { return k === null || k === undefined ? "–" : k >= 1000 ? (k / 1000).toFixed(1) + " Mbit/s" : Math.round(k) + " kbit/s"; }
+function renderStrip(m) {
+  const el = $("monStrip");
+  if (!m) { el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  $("monDot").className = "dot " + (m.level ? LV[m.level] : "on");
+  const parts = [fmt(m.kbps, "kbit/s")];
+  if (m.temp_c !== null) parts.push("Pi " + m.temp_c + " °C");
+  if (m.ping_ms !== null) parts.push("ping " + m.ping_ms + " ms");
+  $("monText").textContent = m.warnings && m.warnings.length ? m.warnings[0] : "Monitor · " + parts.join(" · ");
+}
+function tiles(box, list) {
+  box.textContent = "";
+  for (const [label, value, level] of list) {
+    const d = document.createElement("div"); d.className = "tile" + (level ? " " + LV[level] : "");
+    const b = document.createElement("b"); b.textContent = value;
+    const sp = document.createElement("span"); sp.textContent = label;
+    d.appendChild(b); d.appendChild(sp); box.appendChild(d);
+  }
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// Lijngrafiek van de laatste 5 minuten. series: [{v:[...], color, dash}]
+function chart(svg, t, series, o) {
+  const W = svg.clientWidth || 300, H = svg.clientHeight || 130, L = 40, R = 6, T = 8, B = 18;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.textContent = "";
+  let lo = o.min, hi = o.max;
+  if (hi === undefined) {
+    hi = 0;
+    for (const s of series) for (const v of s.v) if (v !== null && v > hi) hi = v;
+    if (o.floor) hi = Math.max(hi, o.floor);
+    const step = Math.pow(10, Math.floor(Math.log10(hi || 1)));
+    hi = Math.ceil((hi * 1.1) / step) * step || 1;
+  }
+  const n = 300, now = t.length ? t[t.length - 1] : 0;
+  const X = ti => L + (W - L - R) * (1 - (now - ti) / n);
+  const Y = v => T + (H - T - B) * (1 - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo));
+  for (const v of [lo, (lo + hi) / 2, hi]) {
+    svgEl("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: "#E0E0E0" }, svg);
+    const tx = svgEl("text", { x: L - 4, y: Y(v) + 4, "text-anchor": "end" }, svg);
+    tx.textContent = o.label ? o.label(v) : Math.round(v);
+  }
+  const t0 = svgEl("text", { x: L, y: H - 4 }, svg); t0.textContent = "−5 min";
+  const t1 = svgEl("text", { x: W - R, y: H - 4, "text-anchor": "end" }, svg); t1.textContent = "nu";
+  for (const s of series) {
+    let d = "", pen = false;
+    s.v.forEach((v, i) => {
+      if (v === null || now - t[i] > n) { pen = false; return; }
+      d += (pen ? "L" : "M") + X(t[i]).toFixed(1) + " " + Y(v).toFixed(1);
+      pen = true;
+    });
+    if (s.flat !== undefined && t.length) d = "M" + L + " " + Y(s.flat) + "L" + (W - R) + " " + Y(s.flat);
+    if (d) svgEl("path", { d, fill: "none", stroke: s.color, "stroke-width": s.width || 2, "stroke-dasharray": s.dash || "", "stroke-linejoin": "round" }, svg);
+  }
+}
+let monBusy = false;
+async function loadMonitor() {
+  if (monBusy) return;
+  monBusy = true;
+  let m;
+  try { m = await api("/api/monitor"); } catch (e) { monBusy = false; return; }
+  monBusy = false;
+  const ms = $("mStatus");
+  ms.className = "mstatus " + LV[m.level];
+  ms.textContent = "";
+  if (!m.warnings.length) ms.textContent = m.stream.connected ? "Alles in orde" : "Niet verbonden met de server";
+  else {
+    ms.appendChild(document.createTextNode(m.level === 2 ? "Probleem" : "Let op"));
+    const ul = document.createElement("ul");
+    for (const w of m.warnings) { const li = document.createElement("li"); li.textContent = w; ul.appendChild(li); }
+    ms.appendChild(ul);
+  }
+  const s = m.stream, h = m.history;
+  $("mKbps").textContent = s.connected ? fmt(s.kbps_5s) : "0";
+  $("mKbpsSub").textContent = (s.connected ? "Ingesteld: " + s.target_kbps + " kbit/s " + String(s.codec).toUpperCase() + " · gemiddeld laatste minuut: " + fmt(s.kbps_60s, "kbit/s")
+    : "Niet verbonden") + (s.server ? " · server " + s.server + ":" + s.port : "");
+  chart($("cKbps"), h.t, [{ v: h.kbps, color: "#EF810B" }, { v: [], flat: s.target_kbps, color: "#212121", dash: "4 4", width: 1.5 }],
+        { min: 0, floor: s.target_kbps });
+  const pingLv = s.ping_ms === null ? 0 : s.ping_ms > 250 ? 1 : 0;
+  tiles($("tStream"), [
+    ["Verbonden sinds", s.connected ? fmtDur(s.connected_seconds) : "niet verbonden", s.connected ? 0 : 1],
+    ["Totaal verzonden", fmt(s.sent_mb, "MB")],
+    ["Weggevallen", s.drops + "×" + (s.last_drop_ago >= 0 ? " (" + fmtDur(s.last_drop_ago) + " geleden)" : ""), s.drops && s.last_drop_ago < 600 ? 1 : 0],
+    ["Verzendbuffer", fmt(s.buffer_pct, "%"), s.buffer_pct > 50 ? 1 : 0],
+    ["Ping naar server", s.ping_ms === null ? "–" : s.ping_ms + " ms", pingLv],
+    ["Verbindingen sinds start", String(s.connects)],
+  ]);
+  chart($("cLevel"), h.t, [{ v: h.l, color: "#212121", width: 1.5 }, { v: h.r, color: "#EF810B", width: 1.5 }],
+        { min: -60, max: 0, label: v => Math.round(v) + "" });
+  chart($("cNet"), h.t, [{ v: h.lan_tx, color: "#EF810B" }, { v: h.lan_rx, color: "#212121", width: 1.5 }, { v: h.wg_tx, color: "#9E9E9E", dash: "5 3" }],
+        { min: 0, floor: 200, label: v => v >= 1000 ? (v / 1000).toFixed(1) + "M" : Math.round(v) + "" });
+  const tb = $("ifTable"); tb.textContent = "";
+  if (m.interfaces.length) {
+    const hr = tb.insertRow();
+    for (const c of ["Aansluiting", "In", "Uit"]) { const th = document.createElement("th"); th.textContent = c; hr.appendChild(th); }
+    for (const i of m.interfaces) {
+      const r = tb.insertRow();
+      r.insertCell().textContent = i.kind + " (" + i.name + ")";
+      r.insertCell().textContent = fmtRate(i.rx_kbps);
+      r.insertCell().textContent = fmtRate(i.tx_kbps);
+    }
+  }
+  const p = m.pi;
+  const tempLv = p.temp_c === null ? 0 : p.temp_c >= 80 ? 2 : p.temp_c >= 70 ? 1 : 0;
+  const pw = !p.power_known ? ["Voeding", "onbekend"] : p.power_flags.length ? ["Voeding", p.power_flags.join(", "), p.power_flags.some(f => f.includes("nu")) ? 2 : 1] : ["Voeding", "in orde"];
+  tiles($("tPi"), [
+    ["Temperatuur", fmt(p.temp_c, "°C"), tempLv],
+    ["Belasting (" + p.cpus + " kernen)", fmt(p.load1), p.load1 !== null && p.load1 > p.cpus ? 1 : 0],
+    ["Geheugen in gebruik", fmt(p.mem_used_pct, "%")],
+    ["Vrij op de SD-kaart", p.disk_free_mb === null ? "–" : p.disk_free_mb >= 1024 ? (p.disk_free_mb / 1024).toFixed(1) + " GB" : p.disk_free_mb + " MB", p.disk_free_mb !== null && p.disk_free_mb < 500 ? 1 : 0],
+    pw,
+    ["Pi aan / BUTT aan", (p.uptime_s === null ? "–" : fmtDur(p.uptime_s)) + " / " + fmtDur(p.butt_uptime_s)],
+  ]);
+}
+$("monStrip").onclick = () => show("monitor");
 $("btnSettings").onclick = () => show("settings");
 $("btnBack").onclick = () => show("control");
 

@@ -79,6 +79,19 @@ Lukt de foto niet: zorg dat de hele code scherp, recht en zonder schittering in 
 - Automatisch starten gaat standaard direct naar **Aan**. Wil je dat de Pi eerst op Buffer komt, kies dat bij Instellingen → Automatisch. Dan moet wel iemand op Aan tikken.
 - Na een storing verbindt de Pi opnieuw, in dezelfde stand. Ook Bidden blijft dan aan.
 
+## Monitor
+
+Onder de meters op de bedieningspagina staat een regel met de datastroom, de temperatuur van de Pi en de ping naar de server. Tik erop voor de **monitorpagina**, met grafieken van de laatste 5 minuten:
+
+- **Datastroom naar de server**: hoeveel kbit/s er nu naar de server gaat, vergeleken met de ingestelde bitrate. Daarbij: hoe lang de verbinding al staat, hoe vaak hij is weggevallen, de verzendbuffer (loopt die vol, dan houdt het netwerk het niet bij) en de ping naar de server. Ook tijdens Buffer en Bidden gaat er data naar de server: dan is het stilte.
+- **Geluid**: het niveau links en rechts.
+- **Netwerk**: wat er in en uit gaat via de kabel, de wifi en de WireGuard-tunnel.
+- **Raspberry Pi**: temperatuur, belasting, geheugen, vrije ruimte op de SD-kaart, hoe lang de Pi en BUTT aan staan, en of de voeding sterk genoeg is.
+
+Gaat er iets mis, dan wordt de regel oranje of rood met uitleg in gewone taal. Bijvoorbeeld: er gaat minder data naar de server dan ingesteld, de verbinding is weggevallen, de Pi wordt te warm of de voeding is te zwak.
+
+Krijgt de ping geen antwoord, dan staat er "–". Via de WireGuard-tunnel antwoordt de server normaal wel. Zonder tunnel blokkeert Azure ping vaak.
+
 ## Als het misgaat
 
 - **"Geluidskaart niet gevonden"**: staat het mengpaneel aan en zit de USB-kabel erin? De Pi zoekt elke minuut opnieuw.

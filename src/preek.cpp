@@ -17,6 +17,7 @@
 #include "preek_theme.h"
 #include "preek_window.h"
 #include "preek_web.h"
+#include "preek_monitor.h"
 #include "atom.h"
 #include "timer.h"
 #include "FLTK/Fl_vu_meter.h"
@@ -434,6 +435,7 @@ void init(const char *cfg_path, Fl_Window *main_window)
     headless_init();
     if (const char *port = std::getenv("GIIJ_WEB_PORT")) {
         web_start(std::atoi(port), dir);
+        monitor_start();
     }
 
     if (!m.panel_ready) {
@@ -532,6 +534,7 @@ void on_connected()
         standby_on = true;
     }
     in_session = true;
+    monitor_note_connected();
     refresh_air();
     if (standby_on) {
         print_info("Stand-by: verbonden, luisteraars horen stilte", 0);
@@ -553,6 +556,7 @@ void on_disconnected()
     prayer_on = false;
     prayer_since = 0;
     in_session = false;
+    monitor_note_disconnected();
     refresh_air();
 }
 
@@ -652,6 +656,7 @@ std::string state_json()
         log = log.substr(log.find('\n') == std::string::npos ? 0 : log.find('\n') + 1);
     }
     j["log"] = log;
+    monitor_summary(j);
     return j.dump();
 }
 

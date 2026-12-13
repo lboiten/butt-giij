@@ -97,6 +97,44 @@ function tick() {
 }
 setInterval(tick, 250);
 
+// ---------- nagebootste monitor (elke seconde een meting, 5 minuten terug) ----------
+const M = { h: { t: [], kbps: [], buf: [], l: [], r: [], lan_rx: [], lan_tx: [], wg_rx: [], wg_tx: [] },
+            sent: 0, connects: 0, drops: 0, wasOn: false, connAt: 0, start: now(), temp: 47 };
+function monTick(tt) {
+  const on = connected(), k = on ? 128 + (Math.random() - 0.5) * 6 : 0;
+  if (on && !M.wasOn) { M.connects++; M.connAt = tt; }
+  M.wasOn = on; M.sent += k / 8 / 1024;
+  const lan_tx = k * 1.04 + 2 + Math.random() * 4, lan_rx = 3 + Math.random() * 5 + (Math.random() < 0.03 ? 300 : 0);
+  M.temp += (Math.random() - 0.5) * 0.3 + (on ? 0.02 : -0.02); M.temp = Math.min(58, Math.max(44, M.temp));
+  const row = { t: Math.round(tt), kbps: Math.round(k), buf: on ? Math.round(Math.random() * 3) : 0,
+                l: Math.round(S.level), r: Math.round(S.sound ? S.level - 1.5 : -90),
+                lan_rx: Math.round(lan_rx), lan_tx: Math.round(lan_tx), wg_rx: Math.round(on ? 2 : 0.3), wg_tx: Math.round(on ? k * 1.04 : 0.2) };
+  for (const key in M.h) { M.h[key].push(row[key]); if (M.h[key].length > 300) M.h[key].shift(); }
+}
+// vijf minuten geschiedenis vooraf, zodat de grafieken meteen gevuld zijn
+for (let i = 300; i > 0; i--) monTick(now() - i);
+setInterval(() => monTick(now()), 1000);
+const avg = (a, n) => { const x = a.slice(-n); return x.length ? Math.round(x.reduce((p, c) => p + c, 0) / x.length) : 0; };
+function monSummary() {
+  return { kbps: avg(M.h.kbps, 5), buf: M.h.buf[M.h.buf.length - 1] || 0, temp_c: Math.round(M.temp), ping_ms: connected() ? 14 : 13, level: 0, warnings: [] };
+}
+function monitor() {
+  const t = now(), on = connected();
+  return {
+    level: 0, warnings: [],
+    stream: { connected: on, codec: S.cfg.stream.codec, target_kbps: S.cfg.stream.bitrate, kbps_5s: avg(M.h.kbps, 5), kbps_60s: avg(M.h.kbps, 60),
+              sent_mb: Math.round(M.sent * 10) / 10, connected_seconds: on ? Math.round(t - M.connAt) : 0, connects: M.connects, drops: M.drops,
+              last_drop_ago: -1, buffer_pct: M.h.buf[M.h.buf.length - 1] || 0, server: "10.8.0.1", port: 8000,
+              ping_ms: 14 + Math.round(Math.random() * 4), ping_age: 3 },
+    interfaces: [{ name: "eth0", kind: "kabel", rx_kbps: M.h.lan_rx.at(-1), tx_kbps: M.h.lan_tx.at(-1) },
+                 { name: "giij", kind: "tunnel", rx_kbps: M.h.wg_rx.at(-1), tx_kbps: M.h.wg_tx.at(-1) },
+                 { name: "wlan0", kind: "wifi", rx_kbps: 0, tx_kbps: 0 }],
+    pi: { temp_c: Math.round(M.temp * 10) / 10, load1: on ? 0.31 : 0.12, cpus: 4, mem_used_pct: 21, disk_free_mb: 11870,
+          uptime_s: Math.round(t - M.start + 86400 * 3 + 7200), butt_uptime_s: Math.round(t - M.start + 7200), power_known: true, power_flags: [] },
+    history: M.h, now: Math.round(t),
+  };
+}
+
 function state() {
   const t = now();
   return {
@@ -109,6 +147,7 @@ function state() {
     device_missing: false, device: S.cfg.audio.device, server: "Kerk",
     sermon: Object.assign({ series: ["Advent", "Kerst", "Bergrede"], speakers: ["ds. A. de Jong", "B. Jansen", "C. van Dijk"] }, S.sermon),
     log: S.log,
+    mon: monSummary(),
   };
 }
 
@@ -149,6 +188,7 @@ window.fetch = async (path, opt) => {
   if (!S.logged) return reply(401, { error: "Log in met de pincode." });
   if (path === "/api/logout") { S.logged = false; return reply(200, { ok: true }); }
   if (path === "/api/state") return reply(200, state());
+  if (path === "/api/monitor") return reply(200, monitor());
   if (path === "/api/action") { const e = action(body.name); return e ? reply(409, { error: e }) : reply(200, { ok: true }); }
   if (path === "/api/sermon") {
     if (!/^\d{2}-\d{2}-\d{4}$/.test(body.datum)) { S.sermon.status = "Datum klopt niet. Gebruik dd-mm-jjjj."; return reply(200, { ok: true }); }

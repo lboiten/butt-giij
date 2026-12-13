@@ -93,3 +93,6 @@ Zie README-GIIJ.md en de sectie "Testresultaten" in de oplevering. Wat wel en ni
 - Herstel: BUTT liep vast als het tunnelhulpprogramma niets teruggaf (bijv. als sudo weigert).
 - Demo: instellingen en tunnel werden in de demo niet geladen.
 - QR-scannen: de knop opent nu direct de camera van de telefoon (`capture="environment"`); een schermafbeelding kiezen kan via een aparte link.
+- **Live monitoring** (`src/preek_monitor.cpp`, route `/api/monitor`, monitorpagina in de webapp): elke seconde de verzonden kbit/s (uit `kbytes_sent`), de vulling van de verzendbuffer (`stream_rb`), geluidsniveau, netwerkverkeer per aansluiting (`/proc/net/dev`, ook de tunnel), en de Pi (temperatuur, belasting, geheugen, SD-kaart, voeding via `get_throttled`). Ping naar de server elke 10 seconden in een eigen thread. Geschiedenis 5 minuten, alleen in het geheugen. Waarschuwingen in gewone taal; een korte samenvatting op de bedieningspagina. Weggevallen verbindingen telt de monitor zelf (BUTT meldt die niet apart). Gebruiker `butt` zit nu ook in groep `video` (spanning uitlezen).
+- Rooktest: wacht tot 5 minuten op de webapp (ARM64 nagebootst in CI is traag); beide Debian-versies lopen door als er een faalt.
+

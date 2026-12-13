@@ -60,7 +60,7 @@ cd /
 
 echo "== 3/6 Installeren in $APP"
 id "$USER_NAME" >/dev/null 2>&1 || useradd --system --home "$DATA" --shell /usr/sbin/nologin "$USER_NAME"
-usermod -a -G audio "$USER_NAME"
+usermod -a -G audio,video "$USER_NAME"   # video: spanning van de Pi uitlezen (monitor)
 install -d -m 755 -o root -g root "$APP" "$APP/fonts"
 install -m 755 -o root -g root "$BUILD/src/butt" "$APP/butt"
 install -m 755 -o root -g root "$SRC/pi/giij-wg" "$APP/giij-wg"
@@ -121,7 +121,7 @@ After=network-online.target sound.target
 [Service]
 User=$USER_NAME
 Group=$USER_NAME
-SupplementaryGroups=audio
+SupplementaryGroups=audio video
 WorkingDirectory=$DATA
 Environment=GIIJ_HEADLESS=1
 Environment=GIIJ_WEB_PORT=80

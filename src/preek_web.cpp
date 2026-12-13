@@ -21,6 +21,7 @@ void web_start(int, const std::string &) {}
 
 #include "preek.h"
 #include "preek_settings.h"
+#include "preek_monitor.h"
 #include "preek_web_page.h"
 #include <openssl/evp.h>
 #include "FLTK/fl_funcs.h"
@@ -872,6 +873,15 @@ Response handle(const Request &req)
     std::string out;
     if (req.path == "/api/state" && req.method == "GET") {
         out = on_gui([] { return remote::state_json(); }, ok);
+        if (!ok) {
+            return error_reply(503, "BUTT reageert niet.");
+        }
+        Response r;
+        r.body = out;
+        return r;
+    }
+    if (req.path == "/api/monitor" && req.method == "GET") {
+        out = on_gui([] { return monitor_json(); }, ok);
         if (!ok) {
             return error_reply(503, "BUTT reageert niet.");
         }
