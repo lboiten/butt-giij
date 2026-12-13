@@ -86,6 +86,7 @@ input[type=checkbox] { width:auto; margin-right:8px; transform:scale(1.3); }
 .qrbox { margin:12px 0 4px; padding:12px; border:1px dashed var(--line2); border-radius:4px; }
 .qrbox .btn { display:block; width:100%; text-align:center; margin:0 0 6px; color:var(--dark); }
 #wgScanStatus.ok { color:var(--dark); font-weight:bold; }
+.link { display:inline; margin:0; color:var(--dark); font-size:inherit; text-decoration:underline; cursor:pointer; }
 .combo { display:flex; gap:6px; }
 .combo input { flex:1; }
 .pickbtn { flex:0 0 48px; font-size:20px; border:1px solid var(--line2); border-radius:4px; background:#fff; color:var(--dark); cursor:pointer; }
@@ -250,9 +251,11 @@ details summary { cursor:pointer; font: 18px ArchivoBlack, Archivo, sans-serif; 
       <label>Publieke sleutel van deze Pi (geef deze aan de beheerder van de server)</label>
       <div class="key mono" id="wgPub"></div>
       <div class="qrbox">
-        <label class="btn" id="wgScanBtn" for="wgScan">QR-code van de server scannen</label>
-        <input type="file" id="wgScan" accept="image/*" class="hidden">
-        <div class="hint">Maak een foto van de QR-code die de beheerder van de server je laat zien, of kies een schermafbeelding ervan. De velden hieronder worden dan ingevuld.</div>
+        <label class="btn" id="wgScanBtn" for="wgScan">QR-code scannen met de camera</label>
+        <input type="file" id="wgScan" accept="image/*" capture="environment" class="hidden">
+        <input type="file" id="wgPick" accept="image/*" class="hidden">
+        <div class="hint">De camera gaat open: richt op de QR-code van de serverbeheerder en maak een foto. De Pi leest de code en vult de velden hieronder in.
+          Heb je een schermafbeelding van de code? <label for="wgPick" class="link">Kies een afbeelding</label>.</div>
         <div class="status" id="wgScanStatus"></div>
       </div>
       <div class="check"><input type="checkbox" id="wgOn"><label for="wgOn" style="margin:0;color:inherit">Tunnel gebruiken</label></div>
@@ -534,9 +537,9 @@ function shrinkPhoto(file) {
     img.src = url;
   });
 }
-$("wgScan").onchange = async () => {
-  const f = $("wgScan").files[0], out = $("wgScanStatus");
-  $("wgScan").value = "";
+async function scanPhoto(input) {
+  const f = input.files[0], out = $("wgScanStatus");
+  input.value = "";
   if (!f) return;
   out.className = "status"; out.textContent = "QR-code lezen…";
   try {
@@ -553,7 +556,9 @@ $("wgScan").onchange = async () => {
       + (q.has_psk ? " De preshared key komt ook uit de QR-code." : "");
     $("wgSave").scrollIntoView({ block: "center", behavior: "smooth" });
   } catch (e) { out.className = "status"; out.textContent = e.message; }
-};
+}
+$("wgScan").onchange = () => scanPhoto($("wgScan"));
+$("wgPick").onchange = () => scanPhoto($("wgPick"));
 $("wgSave").onclick = async () => {
   $("wgStatus").textContent = "Bezig…";
   try {

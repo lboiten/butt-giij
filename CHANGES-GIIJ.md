@@ -92,4 +92,4 @@ Zie README-GIIJ.md en de sectie "Testresultaten" in de oplevering. Wat wel en ni
 - WireGuard via QR-code: in de webapp knop **QR-code van de server scannen**. De telefoon stuurt een (verkleinde) foto naar de Pi; de Pi leest hem met `zbarimg` (pakket zbar-tools, nieuw in `pi/install.sh`) en vult de velden in. Een geheime sleutel of preshared key uit de QR-code blijft in BUTT (15 minuten) en gaat alleen via `giij-wg apply` (nieuwe sleutel `private_key`) naar `/etc/wireguard`. `pi/vps-wireguard.sh` toont nu zo'n QR-code (met `--pi-key` zonder geheime sleutel). Camera in de browser kan niet: die werkt alleen via https.
 - Herstel: BUTT liep vast als het tunnelhulpprogramma niets teruggaf (bijv. als sudo weigert).
 - Demo: instellingen en tunnel werden in de demo niet geladen.
-
+- QR-scannen: de knop opent nu direct de camera van de telefoon (`capture="environment"`); een schermafbeelding kiezen kan via een aparte link.

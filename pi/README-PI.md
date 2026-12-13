@@ -50,7 +50,9 @@ De Pi bouwt zelf een versleutelde tunnel naar de server op. In de kerk hoeft gee
         sudo bash vps-wireguard.sh --endpoint <publiek-adres-van-de-vps> --pi-key <publieke-sleutel-van-de-pi>
 
    Het script zet WireGuard op, voegt de Pi toe en toont een **QR-code** in het terminalvenster. In Azure moet bij de netwerkbeveiligingsgroep van de VPS **inkomend UDP 51820** open staan.
-3. Tik in de webapp op **QR-code van de server scannen**. Maak een foto van de QR-code op het scherm van de beheerder, of kies een schermafbeelding die hij je stuurt. De Pi leest de code en vult alle velden in.
+3. Tik in de webapp op **QR-code scannen met de camera**. De camera van de telefoon gaat open: richt op de QR-code op het scherm van de beheerder en maak een foto. Heb je een schermafbeelding van de code, tik dan op **Kies een afbeelding**. De Pi leest de code en vult alle velden in.
+
+   Een live zoeker in de pagina (zoals in de WireGuard-app) kan niet: telefoons geven de camera alleen aan pagina's via https, en de webapp op de Pi is http.
 4. Controleer de velden en tik op **Tunnel opslaan**. Na een paar seconden staat er "Tunnel werkt" met een groen bolletje.
 5. Zet bij **Streamserver** het adres op `10.8.0.1`. Icecast op de server moet op dat adres luisteren, of op alle adressen.
 
