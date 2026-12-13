@@ -1,6 +1,6 @@
 # Wijzigingen Geloof in IJsselstein (GIIJ)
 
-Basis: BUTT 1.47.0 (zie UPSTREAM.md). Versie: **1.47.0-giij.2**.
+Basis: BUTT 1.47.0 (zie UPSTREAM.md). Versie: **1.47.0-giij.3**.
 
 ## Nieuwe bestanden
 
@@ -76,3 +76,16 @@ Zie README-GIIJ.md en de sectie "Testresultaten" in de oplevering. Wat wel en ni
 - `src/FLTK/fl_callbacks.cpp`: songtitels wachten tot live; stand-by vervalt bij het verbreken of mislukken van de verbinding, zodat een automatische start altijd live is. Bij opnieuw verbinden na een storing blijft de stand zoals hij was.
 - Automatisch starten roept `button_connect_cb()` ook aan als er al verbinding is. Daarom heft alleen een klik op de verbindknop stand-by op, niet die functie.
 - Waarschuwing "Je bent niet live!" na een minuut geluid tijdens stand-by (`StandbyWatch` in `src/preek_core`, met unittests).
+
+## 2026-12-13: Raspberry Pi met webapp, Bidden, WireGuard (versie 1.47.0-giij.3)
+
+- **Pi-versie** (`pi/`): `install.sh` bouwt BUTT op de Pi en zet het als systeemdienst `butt-giij` neer, zonder scherm (Xvfb). Beginwaarden in `pi/butt-pi.cfg`. Handleiding in `pi/README-PI.md`.
+- **Webapp** (`src/preek_web.cpp`, `src/preek_web_page.h`): een kleine webserver in BUTT, alleen actief als `GIIJ_WEB_PORT` gezet is. Bediening (Buffer, Aan, Bidden, Uit), meters, preekgegevens, log en instellingen. Pincode (PBKDF2-SHA256) in `giij-web.json`, sessiecookie, kop `X-GIIJ` tegen verzoeken van andere sites, 60 seconden wachten na 5 foute pogingen.
+- **Instellingen via de webapp** (`src/preek_settings.cpp`): server, stream-info, geluidskaart en kanalen, samplerate, codec, bitrate en het automatisch starten en stoppen. Opslaan gaat via het gewone instellingenbestand van BUTT; daarna start BUTT opnieuw. Het wachtwoord van de server gaat nooit naar de webapp.
+- **Bidden**: tijdens live even stilte naar de server, terwijl de verbinding blijft. `preek::silent()` in `src/port_audio.cpp` en `src/FLTK/fl_timer_funcs.cpp` vervangt `preek::standby()`; automatisch stoppen bij stilte telt dan niet.
+- **Automatisch verbinden in buffer** (`autostart=buffer` in `preek.ini`): alleen als een vrijwilliger dat kiest. Na een storing blijft de stand zoals hij was.
+- **Schermloos** (`GIIJ_HEADLESS=1`): meldingen van BUTT worden gelogd en vanzelf gesloten. Een USB-kaart wordt ook gevonden als het ALSA-nummer in de naam verschuift. Ontbreekt de kaart, dan start BUTT elke minuut opnieuw, zonder de ingestelde kaart te overschrijven.
+- **WireGuard** (`pi/giij-wg`, `pi/vps-wireguard.sh`): tunnel van de Pi naar de server, in te stellen in de webapp. De geheime sleutel blijft in `/etc/wireguard`; BUTT mag via sudo alleen vier vaste opdrachten van `giij-wg` uitvoeren.
+- **CI** (`.github/workflows/pi.yml`): bouwt en test op ARM64 (Debian bookworm en trixie, zoals Raspberry Pi OS) met een rooktest van de webapp (`tests/pi-smoke.sh`).
+- Op Windows en de Mac verandert er niets zolang `GIIJ_WEB_PORT` en `GIIJ_HEADLESS` niet gezet zijn.
+

@@ -100,6 +100,9 @@ bool load_ini(const std::string &path, Settings &settings, Saved &saved)
         else if (key == "auto_agenda") {
             settings.auto_agenda = (val != "0");
         }
+        else if (key == "autostart") {
+            settings.autostart_buffer = (val == "buffer");
+        }
         else if (key == "saved_day") {
             saved.day = val;
         }
@@ -127,6 +130,8 @@ bool save_ini(const std::string &path, const Settings &settings, const Saved &sa
     out += "base_url=" + one_line(settings.base_url) + "\n";
     out += std::string("auto_open=") + (settings.auto_open ? "1" : "0") + "\n";
     out += std::string("auto_agenda=") + (settings.auto_agenda ? "1" : "0") + "\n";
+    out += "; automatisch verbinden: live of buffer (stand-by)\n";
+    out += std::string("autostart=") + (settings.autostart_buffer ? "buffer" : "live") + "\n";
     out += "\n; Laatst verstuurde gegevens. Worden alleen op dezelfde dag hergebruikt.\n";
     out += "[laatst]\n";
     out += "saved_day=" + one_line(saved.day) + "\n";

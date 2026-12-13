@@ -1,0 +1,91 @@
+# BUTT op de Raspberry Pi
+
+De Pi vervangt de kerkcomputer. Hij staat in het rack, zonder scherm, en zendt uit zoals BUTT op de computer deed. Je bedient hem met een telefoon of tablet via de **webapp**: open `http://uitzending.local` op hetzelfde netwerk.
+
+## Wat je nodig hebt
+
+- Raspberry Pi 4 (2 GB is genoeg), met officiële voeding en een microSD-kaart van minstens 16 GB.
+- Een netwerkkabel van het rack naar de Pi.
+- Een USB-kabel van het mengpaneel naar de Pi. **USB werkt tot ongeveer 5 meter.** Staat het rack verder weg, gebruik dan een actieve USB-verlengkabel.
+- Een computer om de SD-kaart te maken, en voor de installatie een keer SSH (zie hieronder).
+
+## Installeren
+
+1. Zet **Raspberry Pi OS Lite (64-bit)** op de SD-kaart met **Raspberry Pi Imager**. Stel daarin vooraf in:
+   - hostnaam `uitzending`
+   - een gebruiker met wachtwoord
+   - **SSH aan**
+2. Steek de kaart in de Pi, sluit de netwerkkabel en de USB-kabel van het mengpaneel aan en zet de Pi aan.
+3. Kopieer `butt-giij-<versie>-pi.tar.gz` naar de Pi (te vinden bij de GitHub-build "pi-build"). Vanaf een computer in hetzelfde netwerk:
+
+        scp butt-giij-<versie>-pi.tar.gz <gebruiker>@uitzending.local:
+
+4. Log in met `ssh <gebruiker>@uitzending.local`, pak uit en installeer:
+
+        tar xzf butt-giij-<versie>-pi.tar.gz
+        cd butt-giij-<versie>-pi
+        sudo bash pi/install.sh --pin 1234
+
+   Kies zelf een pincode van 4 tot 8 cijfers. Heb je het instellingenbestand van de oude kerkcomputer (`butt.cfg`, meestal in de map van BUTT), voeg dan `--config butt.cfg` toe. De server staat er dan meteen goed in.
+
+   Het bouwen duurt op een Pi 4 een paar minuten.
+5. Open op een telefoon `http://uitzending.local`. Lukt dat niet, gebruik dan het IP-adres dat het script aan het eind toont. Tip: vraag de netwerkbeheerder de Pi een vast IP-adres te geven.
+
+## Eerste keer instellen (webapp, Instellingen)
+
+1. **Geluid**: kies het mengpaneel als geluidskaart en de kanalen voor links en rechts. Bij een mengpaneel met veel USB-kanalen staat de stereomix vaak niet op 1 en 2. Kijk in de handleiding van het mengpaneel welke kanalen de mix zijn.
+2. **Streamserver**: adres, poort, mountpoint, gebruiker en wachtwoord. Gaat het via WireGuard, vul dan het tunneladres van de server in (bijv. `10.8.0.1`).
+3. **Automatisch**: standaard start de uitzending na 10 seconden geluid en stopt hij na 10 minuten stilte, net als op de computer.
+4. Klik op **Opslaan en opnieuw starten**. Dat kan alleen als de uitzending uit staat.
+
+Het wachtwoord van de server is nooit in de webapp te zien. Laat het veld leeg om het te houden.
+
+## WireGuard naar de server
+
+De Pi bouwt zelf een versleutelde tunnel naar de server op. In de kerk hoeft geen poort open.
+
+1. Open in de webapp **Instellingen → WireGuard-tunnel**. Kopieer de **publieke sleutel van deze Pi** en geef die aan de beheerder van de server.
+2. De beheerder draait op de server (Azure-VPS):
+
+        sudo bash vps-wireguard.sh <publieke-sleutel-van-de-pi>
+
+   Dat script staat in `pi/vps-wireguard.sh`. Het geeft de publieke sleutel van de server terug. In Azure moet bij de netwerkbeveiligingsgroep van de VPS **inkomend UDP 51820** open staan.
+3. Vul in de webapp in:
+   - tunneladres van deze Pi: `10.8.0.2/24`
+   - publieke sleutel van de server
+   - server: `<publiek adres van de VPS>:51820`
+   - adressen door de tunnel: `10.8.0.1/32` (alleen de server; de rest gaat gewoon via internet)
+
+   Zet **Tunnel gebruiken** aan en klik op **Tunnel opslaan**.
+4. Na een paar seconden staat er "Tunnel werkt" met een groen bolletje.
+5. Zet bij **Streamserver** het adres op `10.8.0.1`. Icecast op de server moet op dat adres luisteren, of op alle adressen.
+
+De geheime sleutel van de Pi blijft op de Pi (`/etc/wireguard`) en komt nooit in de webapp.
+
+## Op zondag
+
+| Knop | Wat luisteraars horen |
+|---|---|
+| **Buffer** | Stilte. De Pi is al verbonden; op de meters zie je of het geluid binnenkomt. Voor de controle vóór de dienst. |
+| **Aan** | Het geluid. De preektitel gaat mee. |
+| **Bidden** | Even niets, bijvoorbeeld tijdens een persoonlijk gebed. De uitzending loopt door. Tik op **Bidden stoppen** om verder te gaan. |
+| **Uit** | De uitzending stopt. Tik twee keer, zodat het niet per ongeluk gebeurt. |
+
+- Staat de Pi een minuut op Buffer terwijl er geluid is, dan verschijnt er een oranje melding.
+- Automatisch stoppen bij stilte telt niet tijdens Buffer en Bidden.
+- Automatisch starten gaat standaard direct naar **Aan**. Wil je dat de Pi eerst op Buffer komt, kies dat bij Instellingen → Automatisch. Dan moet wel iemand op Aan tikken.
+- Na een storing verbindt de Pi opnieuw, in dezelfde stand. Ook Bidden blijft dan aan.
+
+## Als het misgaat
+
+- **"Geluidskaart niet gevonden"**: staat het mengpaneel aan en zit de USB-kabel erin? De Pi zoekt elke minuut opnieuw.
+- **"Geen verbinding met de Pi"**: zit de telefoon op het juiste wifi-netwerk? Gastnetwerken kunnen vaak niet bij apparaten op de kabel.
+- **Pincode vergeten**: log in op de Pi, verwijder `/var/lib/butt-giij/giij-web.json` en herstart met `sudo systemctl restart butt-giij`. De eerste die de webapp opent, kiest dan een nieuwe pincode.
+- **Logboek**: onderaan de bedieningspagina, of op de Pi met `journalctl -u butt-giij -f`.
+
+## Beveiliging
+
+- De webapp werkt alleen binnen het netwerk, zonder https. Iedereen op hetzelfde netwerk kan de pagina openen, maar zonder pincode niets bedienen.
+- Na 5 foute pincodes volgt een minuut wachten.
+- Je blijft 90 dagen ingelogd op een telefoon. Een nieuwe pincode logt iedereen uit.
+- BUTT draait als gewone gebruiker `butt`. Voor de tunnel mag die alleen het hulpprogramma `giij-wg` met vier vaste opdrachten als root starten.

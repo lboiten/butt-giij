@@ -743,13 +743,13 @@ void *snd_mixer_thread(void *data)
                 srconv_opus_stream.data_in = stream_buf;
                 src_process(srconv_state_opus_stream, &srconv_opus_stream);
                 int opus_size = (int)(srconv_opus_stream.output_frames_gen * cfg.audio.channel * sizeof(float));
-                if (preek::standby()) { // GIIJ: 2026-12-12 - stand-by: stilte naar de server
+                if (preek::silent()) { // GIIJ: 2026-12-12 - stand-by of bidden: stilte naar de server
                     memset(srconv_opus_stream.data_out, 0, opus_size);
                 }
                 rb_write(&stream_rb, (char *)srconv_opus_stream.data_out, opus_size);
             }
-            else if (preek::standby()) {
-                // GIIJ: 2026-12-12 - stand-by: stilte naar de server. stream_buf blijft heel, want de
+            else if (preek::silent()) {
+                // GIIJ: 2026-12-12 - stand-by of bidden: stilte naar de server. stream_buf blijft heel, want de
                 // meters en de stilte-/signaaldetectie gebruiken die.
                 static std::vector<char> silence;
                 if ((int)silence.size() < frame_size) {

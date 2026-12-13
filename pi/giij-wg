@@ -1,0 +1,100 @@
+#!/bin/bash
+# GIIJ: nieuw bestand (Geloof in IJsselstein) - zie CHANGES-GIIJ.md
+#
+# Hulpprogramma voor de WireGuard-tunnel van de Pi naar de streamserver. Draait als root via een
+# beperkte sudo-regel (zie install.sh). BUTT zelf heeft geen beheerdersrechten.
+#   giij-wg pubkey       publieke sleutel (maakt het sleutelpaar de eerste keer)
+#   giij-wg show         huidige instellingen, zonder geheimen (sleutel=waarde)
+#   giij-wg status       werkt de tunnel? (sleutel=waarde)
+#   giij-wg apply        nieuwe instellingen van stdin (sleutel=waarde), streng gecontroleerd
+# De geheime sleutel en de preshared key verlaten /etc/wireguard nooit.
+set -euo pipefail
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+umask 077
+
+IF=giij
+DIR=/etc/wireguard
+CONF=$DIR/$IF.conf
+KEY=$DIR/$IF.key
+PSK=$DIR/$IF.psk
+META=$DIR/$IF.meta   # instellingen zonder geheimen, voor 'show'
+
+B64='^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw480]=$'
+CIDR4='([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}'
+CIDR6='[0-9A-Fa-f:]+/[0-9]{1,3}'
+CIDR="($CIDR4|$CIDR6)"
+
+die() { echo "error=$*"; exit 1; }
+
+ensure_key() {
+    mkdir -p "$DIR"; chmod 700 "$DIR"
+    [ -s "$KEY" ] || wg genkey > "$KEY"
+    chmod 600 "$KEY"
+}
+
+case "${1:-}" in
+pubkey)
+    ensure_key
+    echo "public_key=$(wg pubkey < "$KEY")"
+    ;;
+show)
+    [ -f "$META" ] && cat "$META"
+    [ -s "$PSK" ] && echo "has_psk=1" || echo "has_psk=0"
+    ;;
+status)
+    if ip link show "$IF" >/dev/null 2>&1; then
+        echo "active=1"
+        hs=$( (wg show "$IF" latest-handshakes 2>/dev/null || true) | awk '{print $2}' | head -1)
+        echo "handshake=${hs:-0}"
+        (wg show "$IF" transfer 2>/dev/null || true) | awk '{print "rx="$2"\ntx="$3}' | head -2
+    else
+        echo "active=0"
+    fi
+    ;;
+apply)
+    enabled=0 address="" peer_public_key="" endpoint="" allowed_ips="" keepalive=25 psk="" psk_mode=keep
+    n=0
+    while IFS= read -r line; do
+        k=${line%%=*}; v=${line#*=}   # niet met IFS='=': dan valt de = aan het eind van een sleutel weg
+        n=$((n+1)); [ $n -le 20 ] || die "te veel regels"
+        case "$k" in
+        enabled)         [[ "$v" =~ ^[01]$ ]] || die "enabled"; enabled=$v ;;
+        address)         [[ "$v" =~ ^$CIDR$ ]] || die "Tunneladres van de Pi klopt niet (bijv. 10.8.0.2/24)"; address=$v ;;
+        peer_public_key) [[ "$v" =~ $B64 ]] || die "Publieke sleutel van de server klopt niet"; peer_public_key=$v ;;
+        endpoint)        [[ "$v" =~ ^[A-Za-z0-9.-]{1,253}:[0-9]{1,5}$ || "$v" =~ ^\[[0-9A-Fa-f:]+\]:[0-9]{1,5}$ ]] || die "Serveradres klopt niet (bijv. vpn.voorbeeld.nl:51820)"; endpoint=$v ;;
+        allowed_ips)     [[ "$v" =~ ^$CIDR(,\ ?$CIDR){0,15}$ ]] || die "Adressen door de tunnel kloppen niet (bijv. 10.8.0.1/32)"; allowed_ips=$v ;;
+        keepalive)       [[ "$v" =~ ^[0-9]{1,3}$ ]] || die "keepalive"; keepalive=$v ;;
+        psk)             if [ "$v" = "-" ]; then psk_mode=remove; elif [ -n "$v" ]; then [[ "$v" =~ $B64 ]] || die "Preshared key klopt niet"; psk=$v; psk_mode=set; fi ;;
+        *)               die "onbekende sleutel" ;;
+        esac
+    done
+    if [ "$enabled" = 1 ]; then
+        [ -n "$address" ] && [ -n "$peer_public_key" ] && [ -n "$endpoint" ] && [ -n "$allowed_ips" ] || die "Vul alle velden van de tunnel in"
+    fi
+    ensure_key
+    case $psk_mode in set) printf '%s\n' "$psk" > "$PSK" ;; remove) rm -f "$PSK" ;; esac
+    {
+        echo "enabled=$enabled"; echo "address=$address"; echo "peer_public_key=$peer_public_key"
+        echo "endpoint=$endpoint"; echo "allowed_ips=$allowed_ips"; echo "keepalive=$keepalive"
+    } > "$META"
+    if [ "$enabled" = 1 ]; then
+        {
+            echo "# Gemaakt door giij-wg (BUTT Geloof in IJsselstein). Niet met de hand wijzigen."
+            echo "[Interface]"; echo "Address = $address"; echo "PrivateKey = $(cat "$KEY")"
+            echo; echo "[Peer]"; echo "PublicKey = $peer_public_key"
+            [ -s "$PSK" ] && echo "PresharedKey = $(cat "$PSK")"
+            echo "Endpoint = $endpoint"; echo "AllowedIPs = $allowed_ips"
+            [ "$keepalive" != 0 ] && echo "PersistentKeepalive = $keepalive"
+        } > "$CONF"
+        chmod 600 "$CONF"
+        systemctl enable "wg-quick@$IF" >/dev/null 2>&1
+        systemctl restart "wg-quick@$IF" || die "Tunnel starten mislukt (zie journalctl -u wg-quick@$IF)"
+    else
+        systemctl disable --now "wg-quick@$IF" >/dev/null 2>&1 || true
+        rm -f "$CONF"
+    fi
+    echo "ok=1"
+    ;;
+*)
+    echo "gebruik: giij-wg pubkey|show|status|apply" >&2; exit 2 ;;
+esac

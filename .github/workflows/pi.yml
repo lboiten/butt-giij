@@ -1,0 +1,50 @@
+# GIIJ: bouwt en test de Raspberry Pi-versie (ARM64, Debian zoals Raspberry Pi OS) met QEMU.
+name: pi-build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        debian: [bookworm, trixie]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - name: Bouwen en testen in Debian ${{ matrix.debian }} (arm64)
+        run: |
+          docker run --rm --platform linux/arm64 -v "$PWD:/src" -w /src debian:${{ matrix.debian }} bash -c '
+            set -e
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -q
+            apt-get install -y -q --no-install-recommends \
+              build-essential autoconf automake libtool pkg-config gettext autopoint \
+              libfltk1.3-dev portaudio19-dev libportmidi-dev libmp3lame-dev libvorbis-dev libogg-dev \
+              libopus-dev libflac-dev libsamplerate0-dev libcurl4-openssl-dev libssl-dev libdbus-1-dev libx11-dev \
+              xvfb xauth fonts-dejavu-core curl ca-certificates python3
+            bash scripts/run-tests.sh
+            for f in pi/install.sh pi/giij-wg pi/vps-wireguard.sh; do bash -n "$f"; done
+            autoreconf -fi >/dev/null
+            ./configure --disable-aac >/dev/null
+            make -j"$(nproc)" >/dev/null
+            bash tests/pi-smoke.sh src/butt
+            git config --global --add safe.directory /src || true
+          '
+      - name: Broncode voor de Pi inpakken
+        if: matrix.debian == 'trixie'
+        run: |
+          V=$(sed -n 's/^AC_INIT(\[butt\], \[\([^]]*\)\].*/\1/p' configure.ac)
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="butt-giij-$V-pi/" -o "dist/butt-giij-$V-pi.tar.gz" HEAD
+      - uses: actions/upload-artifact@v4
+        if: matrix.debian == 'trixie'
+        with:
+          name: butt-giij-pi
+          path: dist/*.tar.gz
+          if-no-files-found: error

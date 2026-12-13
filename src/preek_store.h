@@ -17,6 +17,7 @@ struct Settings {
     std::string base_url = "https://luisteren.geloofinijsselstein.nl";
     bool auto_open = true;   // venster Preekgegevens openen bij het starten
     bool auto_agenda = true; // dienst van vandaag ophalen bij het starten
+    bool autostart_buffer = false; // automatisch verbinden in stand-by (buffer) in plaats van live
 };
 
 // Laatst verstuurde gegevens. day is de dag (JJJJ-MM-DD) waarop ze zijn bewaard.

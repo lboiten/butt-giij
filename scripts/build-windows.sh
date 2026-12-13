@@ -40,7 +40,7 @@ if [[ ! -f src/butt.exe ]]; then
     exit 1
 fi
 
-# 3. Versie uit configure (bijv. 1.47.0-giij.2)
+# 3. Versie uit configure (bijv. 1.47.0-giij.3)
 VERSION="$(sed -n 's/^PACKAGE_VERSION = //p' Makefile)"
 NAME="butt-giij-${VERSION}-win64"
 DIST="$ROOT/dist"

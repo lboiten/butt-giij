@@ -86,7 +86,7 @@ void run_request(std::string url, Kind kind, std::string iso_date, std::function
         curl_easy_setopt(curl, CURLOPT_TIMEOUT, REQUEST_TIMEOUT_SECONDS);
         curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, REQUEST_TIMEOUT_SECONDS);
         curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
-        curl_easy_setopt(curl, CURLOPT_USERAGENT, "butt-giij/1.47.0-giij.2");
+        curl_easy_setopt(curl, CURLOPT_USERAGENT, "butt-giij/1.47.0-giij.3");
         curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_cb);
         curl_easy_setopt(curl, CURLOPT_WRITEDATA, &h->reply.body);
 

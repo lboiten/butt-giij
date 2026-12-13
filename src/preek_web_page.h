@@ -1,0 +1,506 @@
+// GIIJ: nieuw bestand (Geloof in IJsselstein) - zie CHANGES-GIIJ.md
+//
+// De webapp (één pagina, zonder externe bestanden) voor de bediening op de Raspberry Pi.
+// Huisstijl van geloofinijsselstein.nl: donkere kopbalk #212121, oranje #FFA000, Archivo,
+// pilknoppen, velden met ronde hoeken van 4 pixels. Alle tekst gaat via textContent (geen HTML
+// uit BUTT of de website in de pagina).
+
+#ifndef PREEK_WEB_PAGE_H
+#define PREEK_WEB_PAGE_H
+
+namespace preek {
+
+static const char *const WEB_MANIFEST = R"GIIJ({
+  "name": "Uitzending Geloof in IJsselstein",
+  "short_name": "Uitzending",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#212121",
+  "theme_color": "#212121",
+  "icons": [{"src": "/icon.png", "sizes": "192x192", "type": "image/png"}]
+})GIIJ";
+
+static const char *const WEB_PAGE = R"GIIJ(<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#212121">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.png">
+<title>Uitzending</title>
+<style>
+@font-face { font-family: Archivo; src: url(/fonts/Archivo-Regular.ttf); }
+@font-face { font-family: ArchivoBlack; src: url(/fonts/ArchivoBlack-Regular.ttf); }
+:root { --accent:#FFA000; --hot:#EF810B; --dark:#212121; --bg:#F7F7F7; --line:#E0E0E0; --line2:#BDBDBD;
+        --muted:#5E6368; --pale:#FFD999; --ok:#2E7D32; --bad:#C62828; }
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--bg); color:var(--dark); font: 17px/1.4 Archivo, "Segoe UI", Helvetica, Arial, sans-serif; }
+header { position:sticky; top:0; z-index:5; background:var(--dark); color:#fff; display:flex; align-items:center;
+         gap:12px; padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top)); }
+header h1 { font: 22px ArchivoBlack, Archivo, sans-serif; margin:0; flex:1; }
+header button { background:none; border:1px solid #555; color:#fff; border-radius:999px; padding:6px 14px; font:inherit; }
+main { max-width:560px; margin:0 auto; padding:14px; padding-bottom:40px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:4px; padding:14px; margin-bottom:14px; }
+.card h2 { font: 18px ArchivoBlack, Archivo, sans-serif; margin:0 0 10px; }
+.state { border-radius:4px; padding:18px 14px; text-align:center; margin-bottom:14px; background:#9E9E9E; color:#fff; transition: background .2s; }
+.state .big { font: 34px ArchivoBlack, Archivo, sans-serif; letter-spacing:.02em; }
+.state .sub { margin-top:4px; }
+.state.live { background:var(--accent); color:var(--dark); }
+.state.standby { background:var(--pale); color:var(--dark); }
+.state.prayer { background:var(--dark); color:var(--accent); }
+.state.connecting, .state.reconnecting { background:#616161; }
+.banner { border-radius:4px; padding:12px 14px; margin-bottom:14px; font-weight:bold; display:none; }
+.banner.on { display:block; }
+.banner.warn { background:var(--accent); color:var(--dark); }
+.banner.bad { background:var(--bad); color:#fff; }
+.meter { display:grid; grid-template-columns: 22px 1fr 64px; gap:6px 8px; align-items:center; }
+.bar { height:18px; background:#EEE; border-radius:4px; overflow:hidden; position:relative; }
+.bar i { position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(90deg,#43A047 0 70%,#FDD835 70% 88%,#E53935 88%); }
+.bar i { background-size: var(--w, 100%) 100%; }
+.db { text-align:right; font-variant-numeric: tabular-nums; color:var(--muted); }
+.buttons { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.btn { border:1px solid var(--line2); background:var(--bg); color:var(--dark); border-radius:999px; padding:16px 10px;
+       font: 19px Archivo, sans-serif; cursor:pointer; touch-action:manipulation; }
+.btn:active { background:var(--line); }
+.btn.primary { background:var(--accent); border-color:var(--accent); }
+.btn.primary:active { background:var(--hot); }
+.btn.selected { background:var(--dark); border-color:var(--dark); color:#fff; }
+.btn.selected::before { content:"\25CF  "; color:var(--accent); }
+.btn.danger { background:var(--bad); border-color:var(--bad); color:#fff; }
+.btn[disabled] { opacity:.45; }
+.btn.small { padding:10px 16px; font-size:17px; }
+label { display:block; margin:10px 0 4px; color:var(--muted); font-size:15px; }
+input, select { width:100%; font:inherit; padding:10px; border:1px solid var(--line2); border-radius:4px; background:#fff; color:var(--dark); }
+input:focus, select:focus { outline:none; border-color:var(--hot); }
+input[type=checkbox] { width:auto; margin-right:8px; transform:scale(1.3); }
+.check { display:flex; align-items:center; margin:12px 0 4px; color:var(--dark); font-size:17px; }
+.row { display:flex; gap:10px; }
+.row > * { flex:1; }
+.status { color:var(--muted); margin-top:8px; min-height:1.4em; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13px; white-space:pre-wrap; word-break:break-all; }
+.log { max-height:260px; overflow:auto; background:#FAFAFA; border:1px solid var(--line); border-radius:4px; padding:8px; }
+.hint { color:var(--muted); font-size:14px; margin-top:4px; }
+.key { background:#FAFAFA; border:1px dashed var(--line2); border-radius:4px; padding:8px; margin-top:6px; }
+.hidden { display:none !important; }
+#login { max-width:360px; margin:60px auto; text-align:center; }
+#login input { text-align:center; font-size:28px; letter-spacing:.3em; }
+.dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#9E9E9E; margin-right:6px; }
+.dot.on { background:var(--ok); }
+.chip { font-size:14px; border-radius:999px; padding:4px 10px; background:#424242; }
+details summary { cursor:pointer; font: 18px ArchivoBlack, Archivo, sans-serif; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/icon.png" alt="" width="32" height="32" onerror="this.remove()">
+  <h1 id="hdr">Uitzending</h1>
+  <button id="btnSettings" class="hidden" type="button">Instellingen</button>
+  <button id="btnBack" class="hidden" type="button">Terug</button>
+</header>
+
+<main>
+<!-- ============ inloggen ============ -->
+<section id="login" class="hidden">
+  <h2 id="loginTitle">Pincode</h2>
+  <p id="loginText" class="hint">Vul de pincode in om de uitzending te bedienen.</p>
+  <form id="loginForm">
+    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" pattern="[0-9]*">
+    <div style="height:12px"></div>
+    <button class="btn primary" style="width:100%" type="submit" id="loginBtn">Inloggen</button>
+  </form>
+  <div class="status" id="loginStatus"></div>
+</section>
+
+<!-- ============ bediening ============ -->
+<section id="control" class="hidden">
+  <div id="state" class="state"><div class="big" id="stateBig">UIT</div><div class="sub" id="stateSub">Niet verbonden</div></div>
+  <div id="bWarn" class="banner warn">Er is al een minuut geluid, maar je staat op buffer. Luisteraars horen niets. Tik op Aan.</div>
+  <div id="bDevice" class="banner bad"></div>
+  <div id="bConn" class="banner bad">Geen verbinding met de Pi. Zit je op het juiste wifi-netwerk?</div>
+
+  <div class="card">
+    <div class="meter">
+      <b>L</b><div class="bar"><i id="mL"></i></div><span class="db" id="dL">-90 dB</span>
+      <b>R</b><div class="bar"><i id="mR"></i></div><span class="db" id="dR">-90 dB</span>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn" id="aBuffer" type="button">Buffer</button>
+    <button class="btn" id="aLive" type="button">Aan</button>
+    <button class="btn" id="aPrayer" type="button">Bidden</button>
+    <button class="btn" id="aOff" type="button">Uit</button>
+  </div>
+  <div class="status" id="actionStatus"></div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Preekgegevens</h2>
+    <div class="row">
+      <div><label for="sDatum">Datum</label><input id="sDatum" placeholder="dd-mm-jjjj"></div>
+      <div style="flex:0 0 auto; align-self:flex-end"><button class="btn small" id="sFetch" type="button">Ophalen uit agenda</button></div>
+    </div>
+    <label for="sSerie">Serie</label><input id="sSerie" list="lSerie" autocomplete="off">
+    <label for="sTitel">Titel</label><input id="sTitel" autocomplete="off">
+    <label for="sSpreker">Spreker</label><input id="sSpreker" list="lSpreker" autocomplete="off">
+    <datalist id="lSerie"></datalist><datalist id="lSpreker"></datalist>
+    <div style="height:12px"></div>
+    <button class="btn primary small" id="sSend" type="button">Versturen</button>
+    <div class="status" id="sStatus"></div>
+  </div>
+
+  <div class="card">
+    <details><summary>Logboek</summary><div class="log mono" id="log"></div></details>
+  </div>
+</section>
+
+<!-- ============ instellingen ============ -->
+<section id="settings" class="hidden">
+  <div id="setBusy" class="banner warn">Zet de uitzending eerst uit. Opslaan start het programma opnieuw.</div>
+
+  <div class="card"><h2>Streamserver</h2>
+    <label for="cType">Soort</label>
+    <select id="cType"><option value="icecast">Icecast</option><option value="shoutcast">Shoutcast</option></select>
+    <div class="row">
+      <div><label for="cAddr">Adres</label><input id="cAddr" autocomplete="off" placeholder="bijv. 10.8.0.1"></div>
+      <div style="flex:0 0 110px"><label for="cPort">Poort</label><input id="cPort" type="number" min="1" max="65535"></div>
+    </div>
+    <div class="hint">Via de WireGuard-tunnel: het tunneladres van de server (bijv. 10.8.0.1).</div>
+    <label for="cMount">Mountpoint</label><input id="cMount" autocomplete="off">
+    <label for="cUser">Gebruiker</label><input id="cUser" autocomplete="off">
+    <label for="cPwd">Wachtwoord</label><input id="cPwd" type="password" autocomplete="new-password">
+    <div class="hint" id="cPwdHint"></div>
+    <div class="check" id="cTlsRow"><input type="checkbox" id="cTls"><label for="cTls" style="margin:0;color:inherit">Versleuteld (TLS)</label></div>
+  </div>
+
+  <div class="card"><h2>Stream-info</h2>
+    <label for="iDesc">Beschrijving</label><input id="iDesc">
+    <label for="iGenre">Genre</label><input id="iGenre">
+    <label for="iUrl">Website</label><input id="iUrl">
+    <div class="check"><input type="checkbox" id="iPub"><label for="iPub" style="margin:0;color:inherit">Openbaar in stationslijsten</label></div>
+  </div>
+
+  <div class="card"><h2>Geluid</h2>
+    <label for="aDev">Geluidskaart</label><select id="aDev"></select>
+    <div class="row">
+      <div><label for="aLeft">Kanaal links</label><select id="aLeft"></select></div>
+      <div><label for="aRight">Kanaal rechts</label><select id="aRight"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="aCh">Uitzenden in</label><select id="aCh"><option value="2">Stereo</option><option value="1">Mono</option></select></div>
+      <div><label for="aRate">Samplerate</label><select id="aRate"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="aCodec">Codec</label><select id="aCodec"></select></div>
+      <div><label for="aBitrate">Bitrate (kbit/s)</label><select id="aBitrate"></select></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>Automatisch</h2>
+    <div class="check"><input type="checkbox" id="uStartup"><label for="uStartup" style="margin:0;color:inherit">Verbinden zodra de Pi opstart</label></div>
+    <div class="check"><input type="checkbox" id="uSignal"><label for="uSignal" style="margin:0;color:inherit">Starten bij geluid</label></div>
+    <div class="row">
+      <div><label for="uSigS">Na seconden geluid</label><input id="uSigS" type="number" min="0" step="1"></div>
+      <div><label for="uSigL">Geluid vanaf (dB)</label><input id="uSigL" type="number" min="-90" max="-1" step="1"></div>
+    </div>
+    <div class="check"><input type="checkbox" id="uSilence"><label for="uSilence" style="margin:0;color:inherit">Stoppen bij stilte</label></div>
+    <div class="row">
+      <div><label for="uSilS">Na seconden stilte</label><input id="uSilS" type="number" min="0" step="1"></div>
+      <div><label for="uSilL">Stilte onder (dB)</label><input id="uSilL" type="number" min="-90" max="-1" step="1"></div>
+    </div>
+    <label for="uMode">Automatisch verbinden in</label>
+    <select id="uMode"><option value="live">Aan (live)</option><option value="buffer">Buffer (eerst controleren)</option></select>
+    <div class="hint">Buffer: iemand moet daarna op Aan tikken, anders horen luisteraars niets.</div>
+    <label for="uReconn">Opnieuw verbinden na storing (seconden)</label><input id="uReconn" type="number" min="1" max="600">
+  </div>
+
+  <div class="card"><h2>Agenda</h2>
+    <label for="pUrl">Adres van de website</label><input id="pUrl">
+    <div class="check"><input type="checkbox" id="pAuto"><label for="pAuto" style="margin:0;color:inherit">Dienst van vandaag ophalen bij het opstarten</label></div>
+  </div>
+
+  <button class="btn primary" style="width:100%" id="setSave" type="button">Opslaan en opnieuw starten</button>
+  <div class="status" id="setStatus"></div>
+
+  <div class="card" style="margin-top:14px" id="wgCard"><h2>WireGuard-tunnel naar de server</h2>
+    <div id="wgNone" class="hint hidden">WireGuard is op dit apparaat niet beschikbaar.</div>
+    <div id="wgForm">
+      <div><span class="dot" id="wgDot"></span><span id="wgState">Onbekend</span></div>
+      <label>Publieke sleutel van deze Pi (geef deze aan de beheerder van de server)</label>
+      <div class="key mono" id="wgPub"></div>
+      <div class="check"><input type="checkbox" id="wgOn"><label for="wgOn" style="margin:0;color:inherit">Tunnel gebruiken</label></div>
+      <label for="wgAddr">Tunneladres van deze Pi</label><input id="wgAddr" placeholder="10.8.0.2/24" autocomplete="off">
+      <label for="wgPeer">Publieke sleutel van de server</label><input id="wgPeer" autocomplete="off">
+      <label for="wgEnd">Server (adres:poort)</label><input id="wgEnd" placeholder="vps.voorbeeld.nl:51820" autocomplete="off">
+      <label for="wgAllowed">Adressen door de tunnel</label><input id="wgAllowed" placeholder="10.8.0.1/32" autocomplete="off">
+      <div class="hint">Alleen het tunneladres van de server, zodat ander verkeer (zoals de agenda) gewoon via internet gaat.</div>
+      <label for="wgKeep">Keepalive (seconden)</label><input id="wgKeep" type="number" min="0" max="300">
+      <label for="wgPsk">Preshared key (optioneel)</label><input id="wgPsk" type="password" autocomplete="off">
+      <div class="hint" id="wgPskHint"></div>
+      <div style="height:12px"></div>
+      <button class="btn primary small" id="wgSave" type="button">Tunnel opslaan</button>
+      <div class="status" id="wgStatus"></div>
+    </div>
+  </div>
+
+  <div class="card"><h2>Pincode wijzigen</h2>
+    <label for="pinOld">Huidige pincode</label><input id="pinOld" type="password" inputmode="numeric" maxlength="8">
+    <label for="pinNew">Nieuwe pincode (4 tot 8 cijfers)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="8">
+    <div style="height:12px"></div>
+    <button class="btn small" id="pinSave" type="button">Pincode wijzigen</button>
+    <button class="btn small" id="logout" type="button">Uitloggen</button>
+    <div class="status" id="pinStatus"></div>
+  </div>
+  <div class="hint" id="version"></div>
+</section>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let view = "", pollRunning = false, st = null, sermonDirty = false, offArmed = 0, failCount = 0, restarting = false;
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-GIIJ": "1" }, body: JSON.stringify(body) };
+  const r = await fetch(path, Object.assign({ cache: "no-store", credentials: "same-origin" }, opt));
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && path !== "/api/login") { show("login"); throw new Error(j.error || "Log in"); }
+  if (!r.ok) throw new Error(j.error || ("Fout " + r.status));
+  return j;
+}
+
+function show(v) {
+  view = v;
+  for (const s of ["login", "control", "settings"]) $(s).classList.toggle("hidden", s !== v);
+  $("btnSettings").classList.toggle("hidden", v !== "control");
+  $("btnBack").classList.toggle("hidden", v !== "settings");
+  $("hdr").textContent = v === "settings" ? "Instellingen" : "Uitzending";
+  if (v === "login") initLogin();
+  if (v === "settings") loadSettings();
+}
+
+// ---------- inloggen ----------
+let pinSet = true;
+async function initLogin() {
+  try { pinSet = (await api("/api/auth")).pin_set; } catch (e) {}
+  $("loginTitle").textContent = pinSet ? "Pincode" : "Pincode instellen";
+  $("loginText").textContent = pinSet ? "Vul de pincode in om de uitzending te bedienen."
+                                      : "Kies een pincode van 4 tot 8 cijfers. Daarmee logt iedereen voortaan in.";
+  $("loginBtn").textContent = pinSet ? "Inloggen" : "Pincode opslaan";
+  $("pin").value = ""; $("pin").focus();
+}
+$("loginForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  $("loginStatus").textContent = "";
+  try {
+    await api(pinSet ? "/api/login" : "/api/pin/setup", { pin: $("pin").value });
+    show("control"); startPoll();
+  } catch (e) { $("loginStatus").textContent = e.message; $("pin").value = ""; }
+});
+
+// ---------- bediening ----------
+const STATES = {
+  off: ["UIT", "Niet verbonden met de server"],
+  connecting: ["VERBINDEN…", "Bezig met verbinden"],
+  reconnecting: ["OPNIEUW VERBINDEN…", "Verbinding verbroken, de Pi probeert het opnieuw"],
+  standby: ["BUFFER", "Verbonden. Luisteraars horen stilte"],
+  live: ["LIVE", "Luisteraars horen het geluid"],
+  prayer: ["BIDDEN", "Luisteraars horen even niets"],
+};
+function clock(s) {
+  s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0");
+}
+function meter(bar, label, db) {
+  const pct = Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+  bar.style.width = pct + "%";
+  bar.style.setProperty("--w", (pct > 0 ? 100 / pct * 100 : 100) + "%");
+  label.textContent = (db <= -90 ? "-∞" : db.toFixed(0)) + " dB";
+}
+function render() {
+  if (!st) return;
+  const a = st.air, s = STATES[a] || STATES.off;
+  $("state").className = "state " + a;
+  $("stateBig").textContent = s[0];
+  let sub = s[1];
+  if (a === "prayer") sub += " · " + clock(st.prayer_seconds);
+  if (st.stream_seconds > 0) sub += " · " + clock(st.stream_seconds);
+  if (st.listeners >= 0 && (a === "live" || a === "prayer" || a === "standby")) sub += " · " + st.listeners + " luisteraars";
+  $("stateSub").textContent = sub;
+  $("bWarn").classList.toggle("on", !!st.warning);
+  $("bDevice").classList.toggle("on", !!st.device_missing);
+  $("bDevice").textContent = "Geluidskaart niet gevonden: " + st.device + ". Staat het mengpaneel aan en zit de USB-kabel erin? De Pi zoekt elke minuut opnieuw.";
+  meter($("mL"), $("dL"), st.left_db); meter($("mR"), $("dR"), st.right_db);
+
+  const connected = a === "standby" || a === "live" || a === "prayer";
+  $("aBuffer").className = "btn" + (a === "standby" ? " selected" : "");
+  $("aLive").className = "btn" + (a === "live" ? " selected" : a === "standby" ? " primary" : "");
+  $("aPrayer").className = "btn" + (a === "prayer" ? " selected" : "");
+  $("aPrayer").textContent = a === "prayer" ? "Bidden stoppen" : "Bidden";
+  $("aPrayer").disabled = !(a === "live" || a === "prayer");
+  if (Date.now() > offArmed) { $("aOff").className = "btn"; $("aOff").textContent = "Uit"; }
+  $("aOff").disabled = a === "off";
+
+  const sm = st.sermon;
+  if (!sermonDirty && document.activeElement && !document.activeElement.id.startsWith("s")) {
+    $("sDatum").value = sm.datum; $("sSerie").value = sm.serie; $("sTitel").value = sm.titel; $("sSpreker").value = sm.spreker;
+  }
+  $("sStatus").textContent = sm.status || "";
+  $("sFetch").disabled = !!sm.busy;
+  fillList($("lSerie"), sm.series); fillList($("lSpreker"), sm.speakers);
+  const log = $("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  if (log.textContent !== st.log) { log.textContent = st.log; if (atEnd) log.scrollTop = log.scrollHeight; }
+}
+function fillList(dl, items) {
+  const key = JSON.stringify(items || []);
+  if (dl.dataset.key === key) return;
+  dl.dataset.key = key; dl.textContent = "";
+  for (const t of items || []) { const o = document.createElement("option"); o.value = t; dl.appendChild(o); }
+}
+function startPoll() { if (!pollRunning) { pollRunning = true; poll(); } }
+async function poll() {
+  if (view !== "control" && view !== "settings") { pollRunning = false; return; }
+  try {
+    st = await api("/api/state");
+    failCount = 0; $("bConn").classList.remove("on");
+    if (restarting) { restarting = false; show("control"); }
+    render();
+  } catch (e) {
+    if (view === "login") return;
+    if (++failCount > 3 && !restarting) $("bConn").classList.add("on");
+  }
+  setTimeout(poll, document.hidden ? 3000 : 500);
+}
+async function act(name) {
+  $("actionStatus").textContent = "";
+  try { await api("/api/action", { name }); } catch (e) { $("actionStatus").textContent = e.message; }
+}
+$("aBuffer").onclick = () => act("standby");
+$("aLive").onclick = () => act("live");
+$("aPrayer").onclick = () => act(st && st.air === "prayer" ? "prayer_off" : "prayer_on");
+$("aOff").onclick = () => {
+  if (Date.now() < offArmed) { offArmed = 0; act("off"); return; }
+  offArmed = Date.now() + 4000;
+  $("aOff").className = "btn danger"; $("aOff").textContent = "Tik nog eens: stoppen";
+  setTimeout(render, 4100);
+};
+for (const id of ["sDatum", "sSerie", "sTitel", "sSpreker"]) $(id).addEventListener("input", () => { sermonDirty = true; });
+$("sSend").onclick = async () => {
+  try {
+    await api("/api/sermon", { datum: $("sDatum").value, serie: $("sSerie").value, titel: $("sTitel").value, spreker: $("sSpreker").value });
+    sermonDirty = false; document.activeElement.blur();
+  } catch (e) { $("sStatus").textContent = e.message; }
+};
+$("sFetch").onclick = async () => {
+  try { await api("/api/sermon/fetch", { datum: $("sDatum").value }); sermonDirty = false; document.activeElement.blur(); }
+  catch (e) { $("sStatus").textContent = e.message; }
+};
+
+// ---------- instellingen ----------
+let cfg = null;
+function opts(sel, list, value, label) {
+  sel.textContent = "";
+  for (const v of list) { const o = document.createElement("option"); o.value = v; o.textContent = label ? label(v) : v; sel.appendChild(o); }
+  sel.value = String(value);
+}
+function deviceChanged(keep) {
+  const d = (cfg.audio.devices.find(x => x.name === $("aDev").value)) || { channels: 2, samplerates: [44100, 48000] };
+  const ch = Array.from({ length: Math.max(1, d.channels) }, (_, i) => i + 1);
+  opts($("aLeft"), ch, keep ? cfg.audio.left_ch : 1, v => "Kanaal " + v);
+  opts($("aRight"), ch, keep ? cfg.audio.right_ch : Math.min(2, d.channels), v => "Kanaal " + v);
+  opts($("aRate"), d.samplerates.length ? d.samplerates : [44100, 48000], keep ? cfg.audio.samplerate : (d.samplerates.includes(48000) ? 48000 : d.samplerates[0]), v => v + " Hz");
+}
+async function loadSettings() {
+  $("setStatus").textContent = "";
+  try { cfg = await api("/api/settings"); } catch (e) { $("setStatus").textContent = e.message; return; }
+  const c = cfg;
+  $("setBusy").classList.toggle("on", c.connected); $("setSave").disabled = c.connected;
+  $("cType").value = c.server.type; $("cAddr").value = c.server.address; $("cPort").value = c.server.port;
+  $("cMount").value = c.server.mount; $("cUser").value = c.server.user; $("cPwd").value = "";
+  $("cPwdHint").textContent = c.server.has_password ? "Er is een wachtwoord ingesteld. Laat leeg om het te houden." : "Nog geen wachtwoord ingesteld.";
+  $("cTls").checked = c.server.tls; $("cTlsRow").classList.toggle("hidden", !c.server.tls_available);
+  $("iDesc").value = c.info.description; $("iGenre").value = c.info.genre; $("iUrl").value = c.info.url; $("iPub").checked = c.info.public;
+  const names = c.audio.devices.map(d => d.name);
+  if (!names.includes(c.audio.device)) names.unshift(c.audio.device);
+  opts($("aDev"), names, c.audio.device, n => { const d = c.audio.devices.find(x => x.name === n); return d ? n + " (" + d.channels + " kanalen)" : n + " (niet gevonden)"; });
+  deviceChanged(true);
+  $("aCh").value = c.audio.channels;
+  opts($("aCodec"), c.stream.codecs, c.stream.codec, v => v.toUpperCase());
+  opts($("aBitrate"), c.stream.bitrates, c.stream.bitrate);
+  $("uStartup").checked = c.auto.connect_at_startup; $("uSignal").checked = c.auto.signal_detection;
+  $("uSigS").value = c.auto.signal_seconds; $("uSigL").value = -c.auto.signal_level;
+  $("uSilence").checked = c.auto.silence_detection; $("uSilS").value = c.auto.silence_seconds; $("uSilL").value = -c.auto.silence_level;
+  $("uMode").value = c.auto.autostart; $("uReconn").value = c.auto.reconnect_delay;
+  $("pUrl").value = c.preek.base_url; $("pAuto").checked = c.preek.auto_agenda;
+  $("version").textContent = "Versie " + c.version;
+  loadWg();
+}
+$("aDev").onchange = () => deviceChanged(false);
+$("setSave").onclick = async () => {
+  const n = id => Number($(id).value);
+  const body = {
+    server: { type: $("cType").value, address: $("cAddr").value.trim(), port: n("cPort"), mount: $("cMount").value.trim(),
+              user: $("cUser").value.trim(), password: $("cPwd").value, tls: $("cTls").checked },
+    info: { description: $("iDesc").value, genre: $("iGenre").value, url: $("iUrl").value, public: $("iPub").checked },
+    audio: { device: $("aDev").value, left_ch: n("aLeft"), right_ch: n("aRight"), channels: n("aCh"), samplerate: n("aRate") },
+    stream: { codec: $("aCodec").value, bitrate: n("aBitrate") },
+    auto: { connect_at_startup: $("uStartup").checked, signal_detection: $("uSignal").checked, signal_seconds: n("uSigS"),
+            signal_level: -n("uSigL"), silence_detection: $("uSilence").checked, silence_seconds: n("uSilS"),
+            silence_level: -n("uSilL"), reconnect_delay: n("uReconn"), autostart: $("uMode").value },
+    preek: { base_url: $("pUrl").value.trim(), auto_agenda: $("pAuto").checked },
+  };
+  try {
+    await api("/api/settings", body);
+    $("setStatus").textContent = "Opgeslagen. Het programma start opnieuw…";
+    restarting = true; $("cPwd").value = "";
+  } catch (e) { $("setStatus").textContent = e.message; }
+};
+
+async function loadWg() {
+  let w;
+  try { w = await api("/api/wg"); } catch (e) { $("wgStatus").textContent = e.message; return; }
+  $("wgNone").classList.toggle("hidden", w.available); $("wgForm").classList.toggle("hidden", !w.available);
+  if (!w.available) return;
+  $("wgPub").textContent = w.public_key || "(nog niet gemaakt)";
+  $("wgOn").checked = w.enabled; $("wgAddr").value = w.address; $("wgPeer").value = w.peer_public_key;
+  $("wgEnd").value = w.endpoint; $("wgAllowed").value = w.allowed_ips; $("wgKeep").value = w.keepalive || 25; $("wgPsk").value = "";
+  $("wgPskHint").textContent = w.has_psk ? "Er is een preshared key ingesteld. Laat leeg om hem te houden, of typ - om hem te wissen." : "";
+  const fresh = w.handshake_age >= 0 && w.handshake_age < 180;
+  $("wgDot").className = "dot" + (fresh ? " on" : "");
+  $("wgState").textContent = !w.enabled ? "Tunnel staat uit" : !w.active ? "Tunnel is niet actief"
+    : fresh ? "Tunnel werkt (laatste contact " + w.handshake_age + " s geleden)" : "Tunnel actief, maar geen contact met de server";
+}
+$("wgSave").onclick = async () => {
+  $("wgStatus").textContent = "Bezig…";
+  try {
+    await api("/api/wg", { enabled: $("wgOn").checked, address: $("wgAddr").value.trim(), peer_public_key: $("wgPeer").value.trim(),
+                           endpoint: $("wgEnd").value.trim(), allowed_ips: $("wgAllowed").value.trim(),
+                           keepalive: Number($("wgKeep").value || 25), psk: $("wgPsk").value.trim() });
+    $("wgStatus").textContent = "Opgeslagen.";
+    setTimeout(loadWg, 3000);
+  } catch (e) { $("wgStatus").textContent = e.message; }
+  loadWg();
+};
+
+$("pinSave").onclick = async () => {
+  try { await api("/api/pin/change", { old: $("pinOld").value, new: $("pinNew").value }); $("pinStatus").textContent = "Pincode gewijzigd. Op andere telefoons opnieuw inloggen."; }
+  catch (e) { $("pinStatus").textContent = e.message; }
+  $("pinOld").value = ""; $("pinNew").value = "";
+};
+$("logout").onclick = async () => { try { await api("/api/logout", {}); } catch (e) {} show("login"); };
+$("btnSettings").onclick = () => show("settings");
+$("btnBack").onclick = () => show("control");
+
+(async () => {
+  try { await api("/api/state"); show("control"); startPoll(); } catch (e) { if (view !== "login") show("login"); }
+})();
+</script>
+</body>
+</html>
+)GIIJ";
+
+} // namespace preek
+
+#endif

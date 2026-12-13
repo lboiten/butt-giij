@@ -2,7 +2,7 @@
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.68])
-AC_INIT([butt], [1.47.0-giij.2], [BUG-REPORT-ADDRESS]) dnl GIIJ: 2026-12-10 - versie voor Geloof in IJsselstein
+AC_INIT([butt], [1.47.0-giij.3], [BUG-REPORT-ADDRESS]) dnl GIIJ: 2026-12-10 - versie voor Geloof in IJsselstein
 AM_INIT_AUTOMAKE([subdir-objects foreign])
 AC_CANONICAL_HOST
 

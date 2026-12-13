@@ -44,7 +44,7 @@ void window_set_lists(const std::vector<std::string> &series,
 void window_set_status(const std::string &text);
 
 // De drie standen van de uitzending: bolletje in de kopbalk en de twee knoppen eronder.
-enum class Air { Off, Standby, Live };
+enum class Air { Off, Standby, Live, Prayer };
 void window_set_air(Air air);
 
 // Kopbalk oranje met "Je bent niet live!": er is al een tijd geluid tijdens stand-by.

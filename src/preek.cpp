@@ -16,15 +16,27 @@
 #include "preek_store.h"
 #include "preek_theme.h"
 #include "preek_window.h"
+#include "preek_web.h"
+#include "atom.h"
+#include "timer.h"
+#include "FLTK/Fl_vu_meter.h"
 
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Text_Display.H>
 #include <FL/Fl_Window.H>
+#include <FL/Fl_Text_Buffer.H>
 
+#include "third_party/nlohmann/json.hpp"
+
+extern atom_int_t g_listener_count; // fl_timer_funcs.cpp
+
+#include <algorithm>
 #include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <cmath>
+#include <cstdlib>
 #include <ctime>
 #include <string>
 
@@ -51,12 +63,22 @@ struct Module {
     std::time_t last_attempt = 0;
     std::string status;
     StandbyWatch watch;
+    bool watch_warning = false;
 };
 
 Module m;
 
-// Wordt ook door de audiothread gelezen (zie snd_mixer_thread).
+// Worden ook door de audiothread gelezen (zie snd_mixer_thread).
 std::atomic<bool> standby_on{false};
+std::atomic<bool> prayer_on{false};
+
+bool manual_connect = false; // verbinden op verzoek van een vrijwilliger (knop), niet automatisch
+bool in_session = false;     // verbonden geweest sinds de laatste keer stoppen (ook tijdens herverbinden)
+std::time_t prayer_since = 0;
+
+bool headless_on = false;
+bool device_missing = false;
+std::string wanted_device; // ingestelde geluidskaart als die bij het starten ontbrak
 
 const char *const WAIT_FOR_LIVE = "Wordt verstuurd zodra BUTT live is";
 
@@ -68,7 +90,34 @@ bool on_air()
 
 void refresh_air()
 {
-    window_set_air(!connected ? Air::Off : standby_on ? Air::Standby : Air::Live);
+    window_set_air(!connected ? Air::Off : standby_on ? Air::Standby : prayer_on ? Air::Prayer : Air::Live);
+}
+
+// Verbinden buiten de huidige callback om: button_connect_cb() wacht in een eigen lus tot de
+// verbinding er is, en een webverzoek moet meteen antwoord krijgen.
+void connect_now(void *)
+{
+    if (connected || try_to_connect) {
+        return;
+    }
+    manual_connect = true;
+    button_connect_cb();
+    manual_connect = false;
+    if (!connected && !try_to_connect) {
+        standby_on = false; // verbinden lukte niet: geen stand-by achterlaten
+    }
+    refresh_air();
+}
+
+void set_prayer(bool on)
+{
+    if (prayer_on == on) {
+        return;
+    }
+    prayer_on = on;
+    prayer_since = on ? std::time(nullptr) : 0;
+    print_info(on ? "Bidden: luisteraars horen even niets" : "Bidden voorbij: luisteraars horen het geluid weer", 0);
+    refresh_air();
 }
 
 std::string dirname_of(const char *path)
@@ -299,16 +348,17 @@ void on_standby()
         return;
     }
     standby_on = true;
+    if (prayer_on) {
+        prayer_on = false;
+        prayer_since = 0;
+    }
     if (connected) {
         fl_g->button_connect->color(theme_standby_color());
         fl_g->button_connect->redraw();
         print_info("Stand-by: luisteraars horen stilte", 0);
     }
     else if (!try_to_connect) {
-        button_connect_cb(); // komt pas terug als er verbinding is, of als het niet lukt
-        if (!connected && !try_to_connect) {
-            standby_on = false;
-        }
+        Fl::add_timeout(0.0, connect_now);
     }
     refresh_air();
 }
@@ -317,9 +367,12 @@ void on_standby()
 void on_go_live()
 {
     const bool was_standby = standby_on.exchange(false);
+    if (prayer_on) {
+        set_prayer(false);
+    }
     if (!connected) {
         if (!try_to_connect) {
-            button_connect_cb();
+            Fl::add_timeout(0.0, connect_now);
         }
     }
     else if (was_standby) {
@@ -354,7 +407,8 @@ void tick(void *)
 void air_tick(void *)
 {
     refresh_air();
-    window_set_warning(m.watch.update(AIR_SECONDS, standby_on, signal_detected));
+    m.watch_warning = m.watch.update(AIR_SECONDS, standby_on, signal_detected);
+    window_set_warning(m.watch_warning);
     Fl::repeat_timeout(AIR_SECONDS, air_tick);
 }
 
@@ -376,6 +430,11 @@ void init(const char *cfg_path, Fl_Window *main_window)
 
     load_ini(m.ini_path, m.settings, m.saved);
     load_lists(m.lists_path, m.lists);
+
+    headless_init();
+    if (const char *port = std::getenv("GIIJ_WEB_PORT")) {
+        web_start(std::atoi(port), dir);
+    }
 
     if (!m.panel_ready) {
         return; // attach_main_window() is niet aangeroepen
@@ -467,6 +526,12 @@ void song_result(int ret)
 
 void on_connected()
 {
+    // Automatisch verbinden (bij het opstarten of bij geluid) kan in stand-by beginnen. Niet na een
+    // storing: dan blijft de stand zoals hij was.
+    if (!manual_connect && !in_session && m.settings.autostart_buffer) {
+        standby_on = true;
+    }
+    in_session = true;
     refresh_air();
     if (standby_on) {
         print_info("Stand-by: verbonden, luisteraars horen stilte", 0);
@@ -485,12 +550,227 @@ void on_connected()
 void on_disconnected()
 {
     standby_on = false;
+    prayer_on = false;
+    prayer_since = 0;
+    in_session = false;
     refresh_air();
 }
 
 bool standby()
 {
     return standby_on;
+}
+
+bool prayer()
+{
+    return prayer_on;
+}
+
+bool silent()
+{
+    return standby_on || prayer_on;
+}
+
+// ---------- bediening op afstand ----------
+
+namespace remote {
+
+std::string action(const std::string &name)
+{
+    if (name == "standby") {
+        on_standby();
+    }
+    else if (name == "live") {
+        on_go_live();
+    }
+    else if (name == "prayer_on") {
+        if (!connected || standby_on) {
+            return "Bidden kan alleen tijdens live.";
+        }
+        set_prayer(true);
+    }
+    else if (name == "prayer_off") {
+        set_prayer(false);
+    }
+    else if (name == "off") {
+        if (connected) {
+            button_disconnect_cb(false);
+        }
+        else {
+            try_to_connect = 0; // verbinden afbreken, zoals de command server (-d) doet
+            on_disconnected();
+        }
+    }
+    else {
+        return "Onbekende opdracht.";
+    }
+    return "";
+}
+
+static double finite_db(float v)
+{
+    return std::isfinite(v) ? std::max(-90.0, static_cast<double>(v)) : -90.0;
+}
+
+std::string state_json()
+{
+    nlohmann::json j;
+    const char *air = "off";
+    if (connected) {
+        air = standby_on ? "standby" : prayer_on ? "prayer" : "live";
+    }
+    else if (try_to_connect) {
+        air = in_session ? "reconnecting" : "connecting";
+    }
+    else if (in_session) {
+        air = "reconnecting";
+    }
+    j["air"] = air;
+    j["stream_seconds"] = connected ? static_cast<double>(timer_get_elapsed_time(&stream_timer)) : 0.0;
+    j["prayer_seconds"] = prayer_on ? static_cast<double>(std::time(nullptr) - prayer_since) : 0.0;
+    j["listeners"] = connected && cfg.gui.show_listeners ? atom_get_int(&g_listener_count) : -1;
+    j["left_db"] = finite_db(fl_g->vumeter->left_dB);
+    j["right_db"] = finite_db(fl_g->vumeter->right_dB);
+    j["signal"] = static_cast<bool>(signal_detected);
+    j["warning"] = m.watch_warning;
+    j["device_missing"] = device_missing;
+    j["device"] = device_missing ? wanted_device : std::string(cfg.audio.dev_name != nullptr ? cfg.audio.dev_name : "");
+    j["server"] = cfg.main.num_of_srv > 0 ? std::string(cfg.srv[cfg.selected_srv]->name) : std::string();
+
+    std::string datum, serie, titel, spreker;
+    window_get_fields(datum, serie, titel, spreker);
+    j["sermon"] = {{"datum", datum}, {"serie", serie}, {"titel", titel}, {"spreker", spreker},
+                   {"status", m.status}, {"busy", m.busy}, {"sent_title", m.queue.title()},
+                   {"series", m.lists.series}, {"speakers", m.lists.speakers}};
+
+    // De laatste regels van het log van BUTT
+    char *text = fl_g->info_buffer->text();
+    std::string log = text != nullptr ? text : "";
+    std::free(text);
+    if (log.size() > 3000) {
+        log = log.substr(log.size() - 3000);
+        log = log.substr(log.find('\n') == std::string::npos ? 0 : log.find('\n') + 1);
+    }
+    j["log"] = log;
+    return j.dump();
+}
+
+std::string sermon_send(const std::string &datum_nl, const std::string &serie,
+                        const std::string &titel, const std::string &spreker)
+{
+    window_set_fields(datum_nl, serie, titel, spreker);
+    on_send();
+    return "";
+}
+
+std::string sermon_fetch(const std::string &datum_nl)
+{
+    std::string datum, serie, titel, spreker;
+    window_get_fields(datum, serie, titel, spreker);
+    window_set_fields(datum_nl, serie, titel, spreker);
+    on_window_action_fetch();
+    return "";
+}
+
+void get_settings(std::string &base_url, bool &auto_agenda, bool &autostart_buffer)
+{
+    base_url = m.settings.base_url;
+    auto_agenda = m.settings.auto_agenda;
+    autostart_buffer = m.settings.autostart_buffer;
+}
+
+void set_settings(const std::string &base_url, bool auto_agenda, bool autostart_buffer)
+{
+    if (!base_url.empty()) {
+        m.settings.base_url = base_url;
+    }
+    m.settings.auto_agenda = auto_agenda;
+    m.settings.autostart_buffer = autostart_buffer;
+    persist_saved();
+}
+
+bool busy()
+{
+    return connected || try_to_connect || in_session;
+}
+
+} // namespace remote
+
+// ---------- schermloos ----------
+
+static std::string strip_alsa_suffix(const std::string &name)
+{
+    size_t p = name.rfind(" (hw:");
+    return p == std::string::npos ? name : name.substr(0, p);
+}
+
+// Sluit meldingen van BUTT (fl_alert, fl_choice) vanzelf: er kijkt niemand naar het scherm.
+// Een gesloten keuzevenster geeft de eerste knop terug ("nee"/"annuleren").
+static void dismiss_dialogs(void *)
+{
+    Fl_Window *modal = Fl::modal();
+    if (modal != nullptr && modal != fl_g->window_main) {
+        std::string text;
+        for (int i = 0; i < modal->children(); ++i) {
+            const char *l = modal->child(i)->label();
+            if (l != nullptr && std::strlen(l) > 3) {
+                text += l;
+                text += ' ';
+            }
+        }
+        std::fprintf(stderr, "melding (vanzelf gesloten): %s\n", text.c_str());
+        print_info(("Melding: " + text).c_str(), 1);
+        modal->hide();
+    }
+    Fl::repeat_timeout(0.5, dismiss_dialogs);
+}
+
+static void restart_for_device(void *)
+{
+    if (connected || try_to_connect) {
+        Fl::repeat_timeout(60, restart_for_device);
+        return;
+    }
+    // BUTT zet bij een ontbrekende kaart de standaardkaart in de instellingen; die niet opslaan.
+    cfg.audio.dev_name = static_cast<char *>(std::realloc(cfg.audio.dev_name, wanted_device.size() + 1));
+    std::strcpy(cfg.audio.dev_name, wanted_device.c_str());
+    std::fprintf(stderr, "geluidskaart '%s' ontbreekt: opnieuw starten\n", wanted_device.c_str());
+    window_main_close_cb(false); // slaat op en stopt; systemd start BUTT opnieuw
+}
+
+void headless_init()
+{
+    const char *env = std::getenv("GIIJ_HEADLESS");
+    headless_on = env != nullptr && std::strcmp(env, "0") != 0;
+    if (!headless_on) {
+        return;
+    }
+    Fl::add_timeout(0.5, dismiss_dialogs);
+
+    // USB-kaarten krijgen bij ALSA een nummer in de naam ("(hw:2,0)") dat na een herstart kan
+    // verschuiven. Zoek de kaart dan op naam zonder dat nummer.
+    if (cfg.audio.dev_remember == REMEMBER_BY_NAME && cfg.audio.dev_name != nullptr &&
+        snd_get_dev_num_by_name(cfg.audio.dev_name) == -1) {
+        std::string want = strip_alsa_suffix(cfg.audio.dev_name);
+        for (int i = 0; i < cfg.audio.dev_count; ++i) {
+            if (strip_alsa_suffix(cfg.audio.pcm_list[i]->name) == want) {
+                cfg.audio.dev_name = static_cast<char *>(std::realloc(cfg.audio.dev_name, std::strlen(cfg.audio.pcm_list[i]->name) + 1));
+                std::strcpy(cfg.audio.dev_name, cfg.audio.pcm_list[i]->name);
+                break;
+            }
+        }
+        if (snd_get_dev_num_by_name(cfg.audio.dev_name) == -1) {
+            device_missing = true;
+            wanted_device = cfg.audio.dev_name;
+            print_info(("Geluidskaart niet gevonden: " + wanted_device + "\nBUTT probeert het elke minuut opnieuw.").c_str(), 1);
+            Fl::add_timeout(60, restart_for_device);
+        }
+    }
+}
+
+bool headless()
+{
+    return headless_on;
 }
 
 } // namespace preek

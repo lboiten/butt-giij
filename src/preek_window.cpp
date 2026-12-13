@@ -178,6 +178,9 @@ public:
     }
     void set_air(Air a)
     {
+        if (a == Air::Prayer) {
+            a = Air::Live; // voor de knoppen is bidden live (de server blijft verbonden)
+        }
         selected_ = a == (live_ ? Air::Live : Air::Standby);
         call_ = live_ && a == Air::Standby;
         if (live_) {
@@ -325,11 +328,11 @@ public:
         int d = 14;
         int cx = x() + 4;
         int cy = y() + (h() - d) / 2;
-        fl_color(st.warning ? C_HEADER : air_ == Air::Live ? C_ACCENT : air_ == Air::Standby ? C_STANDBY : C_LIVE_OFF);
+        fl_color(st.warning ? C_HEADER : air_ == Air::Live ? C_ACCENT : air_ == Air::Off ? C_LIVE_OFF : C_STANDBY);
         fl_pie(cx, cy, d, d, 0, 360);
         fl_font(F_TEXT, SIZE_TEXT);
         fl_color(st.warning ? C_TEXT : C_WHITE);
-        fl_draw(air_ == Air::Live ? "Live" : air_ == Air::Standby ? "Stand-by" : "Niet live", x() + 4 + d + 8, y(), w() - d - 16, h(), FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+        fl_draw(air_ == Air::Live ? "Live" : air_ == Air::Standby ? "Stand-by" : air_ == Air::Prayer ? "Bidden" : "Niet live", x() + 4 + d + 8, y(), w() - d - 16, h(), FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     }
 
 private:

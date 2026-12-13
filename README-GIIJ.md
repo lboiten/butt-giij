@@ -4,6 +4,10 @@ Dit is BUTT met een extra paneel in het hoofdvenster: **Preekgegevens**. Daarin 
 
 **Op zondag hoeft niemand iets te doen.** Zet de computer aan. BUTT start zoals altijd, en het paneel haalt de dienst van vandaag uit de agenda en stuurt die door zodra BUTT verbonden is. Invullen is alleen nodig als het anders loopt dan de agenda zegt.
 
+## Raspberry Pi
+
+Voor de Pi in het rack, met bediening vanaf een telefoon: zie [pi/README-PI.md](pi/README-PI.md).
+
 ## Installeren op de kerkcomputer
 
 1. Pak `butt-giij-<versie>-win64.zip` uit in een map.
