@@ -4,14 +4,16 @@ De Pi vervangt de kerkcomputer. Hij staat in het rack, zonder scherm, en zendt u
 
 ## Wat je nodig hebt
 
-- Raspberry Pi 4 (2 GB is genoeg), met officiële voeding en een microSD-kaart van minstens 16 GB.
+- Raspberry Pi 4 (2 GB is genoeg) of Raspberry Pi 3 model B of B+, met officiële voeding en een microSD-kaart van minstens 16 GB.
+  - **Pi 3:** gebruik de officiële voeding van 2,5 A; met een gewone telefoonlader krijgt hij te weinig spanning en gaat de uitzending haperen. Een behuizing met koelplaatje is aan te raden. De Monitor in de webapp waarschuwt bij te lage spanning en te hoge temperatuur.
+  - De Pi 3A+ (512 MB, geen netwerkaansluiting) en oudere modellen worden niet ondersteund.
 - Een netwerkkabel van het rack naar de Pi.
 - Een USB-kabel van het mengpaneel naar de Pi. **USB werkt tot ongeveer 5 meter.** Staat het rack verder weg, gebruik dan een actieve USB-verlengkabel.
 - Een computer om de SD-kaart te maken, en voor de installatie een keer SSH (zie hieronder).
 
 ## Installeren
 
-1. Zet **Raspberry Pi OS Lite (64-bit)** op de SD-kaart met **Raspberry Pi Imager**. Stel daarin vooraf in:
+1. Zet **Raspberry Pi OS Lite (64-bit)** op de SD-kaart (ook voor de Pi 3; de 32-bit-versie werkt ook) met **Raspberry Pi Imager**. Stel daarin vooraf in:
    - hostnaam `uitzending`
    - een gebruiker met wachtwoord
    - **SSH aan**
@@ -31,7 +33,7 @@ De Pi vervangt de kerkcomputer. Hij staat in het rack, zonder scherm, en zendt u
 
    Kies zelf een pincode van 4 tot 8 cijfers. Heb je het instellingenbestand van de oude kerkcomputer (`butt.cfg`, meestal in de map van BUTT), voeg dan `--config butt.cfg` toe. De server staat er dan meteen goed in.
 
-   Het bouwen duurt op een Pi 4 een paar minuten.
+   Het bouwen duurt op een Pi 4 een paar minuten, op een Pi 3 20 tot 30 minuten.
 5. Open op een telefoon `http://uitzending.local`. Lukt dat niet, gebruik dan het IP-adres dat het script aan het eind toont. Tip: vraag de netwerkbeheerder de Pi een vast IP-adres te geven.
 
 ## Telefoons toevoegen

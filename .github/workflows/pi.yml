@@ -16,11 +16,12 @@ jobs:
           - { debian: bookworm, platform: linux/arm64 }
           - { debian: trixie, platform: linux/arm64 }
           - { debian: bookworm, platform: linux/amd64 }   # snel: dezelfde code, zonder nabootsing
+          - { debian: bookworm, platform: linux/arm/v7 }  # 32-bit Raspberry Pi OS (Pi 3)
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-qemu-action@v3
         with:
-          platforms: arm64
+          platforms: arm64,arm
       - name: Bouwen en testen in Debian ${{ matrix.debian }} (${{ matrix.platform }})
         run: |
           docker run --rm --platform ${{ matrix.platform }} -v "$PWD:/src" -w /src debian:${{ matrix.debian }} bash -c '

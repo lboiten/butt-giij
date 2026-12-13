@@ -1,7 +1,8 @@
 #!/bin/bash
 # GIIJ: nieuw bestand (Geloof in IJsselstein) - zie CHANGES-GIIJ.md
 #
-# Installeert BUTT (Geloof in IJsselstein) op een Raspberry Pi 4 met Raspberry Pi OS Lite (64-bit).
+# Installeert BUTT (Geloof in IJsselstein) op een Raspberry Pi 3 of 4 met Raspberry Pi OS Lite
+# (64-bit aangeraden; 32-bit werkt ook).
 # BUTT draait daarna zonder scherm als systeemdienst en is te bedienen met de webapp op
 # http://<naam>.local (standaard http://uitzending.local).
 #
@@ -49,13 +50,24 @@ apt-get install -y -q --no-install-recommends \
     libopus-dev libflac-dev libsamplerate0-dev libcurl4-openssl-dev libssl-dev libdbus-1-dev libx11-dev \
     xvfb xauth fonts-dejavu-core alsa-utils wireguard-tools zbar-tools qrencode avahi-daemon sudo
 
-echo "== 2/6 BUTT bouwen (duurt op een Pi 4 een paar minuten)"
+# Weinig geheugen (Pi 3: 1 GB): bouwen met minder taken tegelijk, anders raakt het geheugen op.
+MEM_MB=$(awk '/^MemTotal:/ {print int($2/1024)}' /proc/meminfo)
+JOBS=$(nproc)
+if [ "$MEM_MB" -lt 1500 ]; then JOBS=1; elif [ "$MEM_MB" -lt 3000 ]; then JOBS=2; fi
+if [ "$MEM_MB" -lt 700 ]; then
+    echo "Let op: deze Pi heeft maar $MEM_MB MB geheugen. Gebruik minstens een Pi 3 met 1 GB." >&2
+fi
+if [ "$JOBS" -eq 1 ]; then
+    echo "== 2/6 BUTT bouwen (op deze Pi met $MEM_MB MB geheugen duurt dat 20 tot 30 minuten)"
+else
+    echo "== 2/6 BUTT bouwen (duurt een paar minuten)"
+fi
 BUILD="$(mktemp -d /tmp/butt-giij-build.XXXXXX)"
 cp -a "$SRC"/. "$BUILD"/
 cd "$BUILD"
 autoreconf -fi >/dev/null
 ./configure --disable-aac >/dev/null
-make -j"$(nproc)" >/dev/null
+make -j"$JOBS" >/dev/null
 cd /
 
 echo "== 3/6 Installeren in $APP"
